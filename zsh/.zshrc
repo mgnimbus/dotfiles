@@ -60,7 +60,6 @@ zstyle ':fzf-tab:complete:kubectl_*:*' fzf-preview \
 
 # --- Tool inits ---
 eval "$(starship init zsh)"
-eval "$(zoxide init zsh --cmd cd)"
 command -v direnv >/dev/null && eval "$(direnv hook zsh)"
 eval "$(fzf --zsh)"
 
@@ -96,6 +95,9 @@ if grep -qi microsoft /proc/version 2>/dev/null; then
   alias pbcopy='/mnt/c/Windows/System32/clip.exe'
   alias pbpaste='powershell.exe -NoProfile Get-Clipboard | tr -d "\r"'
 fi
+
+# --- zoxide (must be last so no later alias can shadow `cd`) ---
+eval "$(zoxide init zsh --cmd cd)"
 
 # --- Local overrides (machine-specific, not committed) ---
 [[ -f "$HOME/.zshrc.local" ]] && source "$HOME/.zshrc.local"
