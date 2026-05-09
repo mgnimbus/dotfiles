@@ -7,6 +7,21 @@ Designed to be lean and opinionated — no tool-collector syndrome.
 
 ---
 
+## 📖 Tool guides
+
+Per-tool how-to + workflow recipes are in [`docs/`](docs/README.md). Start there
+if a tool is unfamiliar:
+
+- **[changes.md](docs/changes.md)** — what changed in this migration; backup paths; old→new alias map
+- **[claude-code.md](docs/claude-code.md)** — Claude Code CLI workflows + memory + slash commands
+- **[tmux.md](docs/tmux.md)** • **[wezterm.md](docs/wezterm.md)** • **[starship.md](docs/starship.md)**
+- **[k9s.md](docs/k9s.md)** • **[stern.md](docs/stern.md)** • **[kubectx-kubens.md](docs/kubectx-kubens.md)** • **[kubecolor.md](docs/kubecolor.md)**
+- **[lazygit.md](docs/lazygit.md)** • **[gh-dash.md](docs/gh-dash.md)** • **[delta.md](docs/delta.md)**
+- **[shell-replacements.md](docs/shell-replacements.md)** • **[fzf.md](docs/fzf.md)** • **[direnv.md](docs/direnv.md)**
+- **[granted.md](docs/granted.md)** • **[terraform-tools.md](docs/terraform-tools.md)** • **[logcli.md](docs/logcli.md)** • **[neovim.md](docs/neovim.md)**
+
+---
+
 ## Layout
 
 | Path                          | Purpose                                                                                         |
