@@ -97,6 +97,7 @@ if grep -qi microsoft /proc/version 2>/dev/null; then
 fi
 
 # --- zoxide (must be last so no later alias can shadow `cd`) ---
+export _ZO_DOCTOR=0
 eval "$(zoxide init zsh --cmd cd)"
 
 # --- Local overrides (machine-specific, not committed) ---
