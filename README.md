@@ -12,6 +12,7 @@ Designed to be lean and opinionated — no tool-collector syndrome.
 Per-tool how-to + workflow recipes are in [`docs/`](docs/README.md). Start there
 if a tool is unfamiliar:
 
+- **[stack-overview.md](docs/stack-overview.md)** — what zsh/WezTerm/Ghostty/tmux/starship are; the layered stack explained
 - **[changes.md](docs/changes.md)** — what changed in this migration; backup paths; old→new alias map
 - **[claude-code.md](docs/claude-code.md)** — Claude Code CLI workflows + memory + slash commands
 - **[tmux.md](docs/tmux.md)** • **[wezterm.md](docs/wezterm.md)** • **[starship.md](docs/starship.md)**

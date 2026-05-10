@@ -29,12 +29,23 @@ config.use_fancy_tab_bar = false
 config.tab_bar_at_bottom = true
 config.hide_tab_bar_if_only_one_tab = true
 
+-- Both CTRL (Linux/WSL) and SUPER (Cmd on macOS) bindings.
+-- WezTerm has many defaults already; these supplement them.
 config.keys = {
+  -- Clear scrollback
   { key = 'k',     mods = 'CTRL|SHIFT', action = act.ClearScrollback 'ScrollbackAndViewport' },
+  { key = 'k',     mods = 'SUPER',      action = act.ClearScrollback 'ScrollbackAndViewport' },
+
+  -- Toggle fullscreen
   { key = 'Enter', mods = 'ALT',        action = act.ToggleFullScreen },
+
+  -- Font size — Ctrl (WSL/Linux) + Cmd (Mac) both work
   { key = '=',     mods = 'CTRL',       action = act.IncreaseFontSize },
   { key = '-',     mods = 'CTRL',       action = act.DecreaseFontSize },
   { key = '0',     mods = 'CTRL',       action = act.ResetFontSize },
+  { key = '=',     mods = 'SUPER',      action = act.IncreaseFontSize },
+  { key = '-',     mods = 'SUPER',      action = act.DecreaseFontSize },
+  { key = '0',     mods = 'SUPER',      action = act.ResetFontSize },
 }
 
 config.scrollback_lines = 50000

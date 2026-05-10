@@ -7,6 +7,9 @@ Each doc is reference + the workflows you'll actually use, scoped to AWS + EKS
 Read order if you want a tour: `changes.md` → `claude-code.md` → `tmux.md` →
 the rest as needed.
 
+## Concept primer (start here if anything below is unfamiliar)
+- [stack-overview.md](stack-overview.md) — what zsh / WezTerm / Ghostty / tmux / starship are, and how they layer
+
 ## What changed in this session
 - [changes.md](changes.md) — full audit of the migration, backup paths, alias mapping
 
