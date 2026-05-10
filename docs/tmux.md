@@ -33,6 +33,7 @@ These cover ~80% of daily tmux use.
 |---|---|
 | `tmux` | Start a new unnamed session |
 | `tmux new -s obs` | Start a **named** session (always name them) |
+| `tmux detach` | To Detach from currenct sessions |
 | `tmux a` | **A**ttach to last session |
 | `tmux ls` | **L**ist sessions |
 
@@ -55,7 +56,7 @@ These cover ~80% of daily tmux use.
 ### Sessions
 | Keys | What |
 |---|---|
-| `prefix s` | Interactive **s**ession picker (TUI list) |
+| `prefix s` | Interactive **s**ession picker (TUI list) use k for up and j for down   |
 | `prefix $` | Rename current session |
 | `prefix L` | Switch to **L**ast session (toggle between two) |
 | `tmux kill-session -t obs` | Kill a specific session by name |
