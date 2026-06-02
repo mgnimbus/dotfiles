@@ -49,7 +49,25 @@ link_dotfiles() {
   ln -sfn "$DOTS/zsh/functions.zsh"      "$HOME/.config/zsh/functions.zsh"
   ln -sfn "$DOTS/wezterm/.wezterm.lua"   "$HOME/.wezterm.lua"
   ln -sfn "$DOTS/wezterm/assets"         "$HOME/.wezterm-assets"   # background image(s)
-  ln -sfn "$DOTS/claude/CLAUDE.md"       "$HOME/.claude/CLAUDE.md"
+  # Claude Code: global instructions, settings, status line, hooks
+  mkdir -p "$HOME/.claude/hooks"
+  ln -sfn "$DOTS/claude/CLAUDE.md"                  "$HOME/.claude/CLAUDE.md"
+  ln -sfn "$DOTS/claude/settings.json"             "$HOME/.claude/settings.json"
+  ln -sfn "$DOTS/claude/statusline.py"             "$HOME/.claude/statusline.py"
+  ln -sfn "$DOTS/claude/hooks/suggest-compact.py"  "$HOME/.claude/hooks/suggest-compact.py"
+}
+
+install_claude_plugins() {
+  command -v claude >/dev/null 2>&1 || { warn "claude CLI not found — skipping plugin install"; return; }
+  log "Registering Claude Code plugin marketplaces..."
+  claude plugin marketplace add anthropics/claude-plugins-official  2>/dev/null || true
+  claude plugin marketplace add forrestchang/andrej-karpathy-skills 2>/dev/null || true
+  log "Installing Claude Code plugins..."
+  local p
+  for p in superpowers claude-code-setup claude-md-management skill-creator frontend-design context7; do
+    claude plugin install "$p@claude-plugins-official" 2>/dev/null && log "  ✓ $p" || warn "  ✗ $p (skipped)"
+  done
+  claude plugin install andrej-karpathy-skills@karpathy-skills 2>/dev/null && log "  ✓ andrej-karpathy-skills" || warn "  ✗ andrej-karpathy-skills (skipped)"
 }
 
 install_vscode() {
@@ -106,6 +124,7 @@ main() {
   link_dotfiles
   install_vscode
   install_gh_dash
+  install_claude_plugins
   cat <<EOF
 
 [1mDone.[0m Next steps:

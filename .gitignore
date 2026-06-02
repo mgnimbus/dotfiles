@@ -14,3 +14,9 @@ Thumbs.db
 .vscode/
 .idea/
 .cache/
+
+# Claude Code — never commit secrets or machine-local state
+claude/.credentials.json
+claude/.claude.json
+claude/settings.local.json
+claude/**/*.credentials.json
