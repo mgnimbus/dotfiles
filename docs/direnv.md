@@ -98,9 +98,9 @@ Add `.envrc.local` to `.gitignore`.
 - **Forgetting `direnv allow` after editing.** Modify `.envrc`, get an error
   like "blocked", run `direnv allow`. (Or use `direnv edit` which auto-allows
   on save.)
-- **Variables persist into subshells.** That's the point. But if you spawn
-  a `tmux` session from inside a direnv'd dir, the new pane inherits — even
-  if it `cd`s elsewhere.
+- **Variables persist into subshells.** That's the point. But if you open
+  a new WezTerm pane/tab from inside a direnv'd dir, it inherits the env —
+  even if it `cd`s elsewhere.
 - **Don't put `.envrc` in your home directory** unless you really want global
   side effects.
 
@@ -108,8 +108,9 @@ Add `.envrc.local` to `.gitignore`.
 - **Show what direnv exported:** `env | grep DIRENV_DIFF` (raw) or run
   `direnv status`.
 - **Bypass once:** `direnv exec / <command>` runs without applying.
-- **Combine with `aws-vault` or `granted`** if you eventually adopt them —
-  `.envrc` can wrap `aws-vault exec` to provide credentials.
+- **Per-repo AWS context.** A repo's `.envrc` can `export AWS_PROFILE=…` /
+  `export AWS_DEFAULT_REGION=…` so you land in the right account on `cd` — no
+  need to remember `asp` each time.
 
 ## See also
-- [granted.md](granted.md) — alternative pattern for AWS profile management
+- [fzf.md](fzf.md) — `asp` profile picker for ad-hoc switches

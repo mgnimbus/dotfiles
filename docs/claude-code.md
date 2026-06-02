@@ -74,10 +74,10 @@ automatically — say *"forget X"* to remove, *"remember Y"* to add.
 Use `!` for things Claude can't run itself: `gh auth login`, `aws sso login`,
 `vault unseal`, etc.
 
-## Recommended tmux pattern
+## Recommended WezTerm workspace pattern
 
-Open a tmux session per "context" (project, incident, cluster). Each session
-gets 3-4 panes:
+Open a WezTerm **workspace** per "context" (project, incident, cluster) — switch
+with `Ctrl-a s`. Each workspace gets 3-4 panes:
 
 ```
 ┌────────────────┬────────────────┐
@@ -89,9 +89,10 @@ gets 3-4 panes:
 └────────────────┴────────────────┘
 ```
 
-`tmux-resurrect` + `tmux-continuum` keep this layout across reboots. The
-`claude` pane stays alive — your prompt history persists between operations
-in the other panes.
+Split with `Ctrl-a |` / `Ctrl-a -`, move with `Ctrl-a h/j/k/l`. The
+`resurrect.wezterm` plugin saves/restores this layout across reboots
+(`Ctrl-a Shift-S` / `Ctrl-a Shift-R`, auto-save every 15 min) — the `claude`
+pane comes back so your prompt history persists between operations.
 
 ## Effective prompting for ops
 
@@ -134,6 +135,6 @@ in the other panes.
   billed separately). Good end-of-day pre-PR pass.
 
 ## See also
-- [tmux.md](tmux.md) — for the multi-pane workspace setup
+- [wezterm.md](wezterm.md) — multi-pane workspace setup (leader `Ctrl-a`)
 - [`~/.claude/CLAUDE.md`](../claude/CLAUDE.md) — your personal conventions
 - [`/home/nimbus/observability/CLAUDE.md`](../../observability/CLAUDE.md) — project conventions

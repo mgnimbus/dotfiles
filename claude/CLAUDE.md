@@ -4,9 +4,9 @@ I am a senior platform / observability engineer working with:
 AWS, EKS, Terraform, OpenTelemetry, and the Grafana LGTM stack (Loki/Grafana/Tempo/Mimir).
 
 ## Defaults
-- Assume zsh + tmux + WezTerm. Don't suggest editor-bound workflows.
+- Assume zsh + WezTerm. WezTerm is the multiplexer (leader = Ctrl-a); no tmux. Don't suggest editor-bound workflows.
 - Prefer terminal-native solutions over GUIs.
-- I run Claude Code in a tmux pane.
+- I run Claude Code in a WezTerm pane.
 - Be terse. No restating my question. No closing summaries unless asked.
 
 ## Code

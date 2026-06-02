@@ -4,7 +4,7 @@ Better git diffs: syntax highlighting, side-by-side mode, line numbers,
 hunk navigation, file-level summaries.
 
 ## Why it matters
-Diffs are the primary way you read code changes (PRs, lazygit, `git log -p`,
+Diffs are the primary way you read code changes (PRs, `git log -p`, `gd`,
 `tfpd`). Delta makes them legible. The default `git diff` output is dense
 and unstructured.
 
@@ -55,7 +55,7 @@ EOF
 ## Daily usage
 
 There's nothing to "do" — once configured, every `git diff`, `git log -p`,
-`git show` flows through delta automatically. lazygit also picks it up.
+`git show` flows through delta automatically.
 
 | Keys (in delta) | Action |
 | --------------- | ------ |
@@ -82,4 +82,5 @@ resources are far easier to scan than the raw output.
   doesn't break automation.
 
 ## See also
-- [lazygit.md](lazygit.md) — automatically renders diffs via delta
+- [gh-dash.md](gh-dash.md) — PR/CI triage dashboard
+- [fzf.md](fzf.md) — fuzzy file + history search

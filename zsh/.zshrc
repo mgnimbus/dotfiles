@@ -3,9 +3,11 @@
 # ============================================================================
 
 # --- Homebrew (macOS arm64 + Linuxbrew) ---
-if   [[ -x /opt/homebrew/bin/brew              ]]; then eval "$(/opt/homebrew/bin/brew shellenv)"
-elif [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+# Resolve the prefix once and reuse it everywhere (no runtime `brew --prefix`).
+if   [[ -x /opt/homebrew/bin/brew              ]]; then BREW_PREFIX=/opt/homebrew
+elif [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then BREW_PREFIX=/home/linuxbrew/.linuxbrew
 fi
+[[ -n $BREW_PREFIX ]] && eval "$("$BREW_PREFIX/bin/brew" shellenv)"
 
 # --- PATH ---
 typeset -U path PATH
@@ -13,7 +15,7 @@ path=("$HOME/.local/bin" "$HOME/bin" "$HOME/.krew/bin" $path)
 export PATH
 
 # --- Defaults ---
-export EDITOR='nvim'
+export EDITOR='code --wait'
 export VISUAL='code --wait'
 export PAGER='less -R'
 export LESS='-R --mouse'
@@ -37,12 +39,16 @@ setopt INTERACTIVE_COMMENTS NO_BEEP
 
 # --- Completion ---
 autoload -Uz compinit
-compinit -d "${HOME}/.cache/zcompdump-${ZSH_VERSION}"
+if [[ -f "${HOME}/.cache/zcompdump-${ZSH_VERSION}" ]]; then
+  compinit -C -d "${HOME}/.cache/zcompdump-${ZSH_VERSION}"
+else
+  compinit -d "${HOME}/.cache/zcompdump-${ZSH_VERSION}"
+fi
 zstyle ':completion:*' menu no
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
 
 # --- Plugins (brew-managed; portable across Linuxbrew + macOS) ---
-BREW_PREFIX="$(brew --prefix 2>/dev/null)"
+# $BREW_PREFIX is already resolved above — no extra subprocess here.
 [[ -f "$BREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh" ]] && \
   source "$BREW_PREFIX/share/zsh-autosuggestions/zsh-autosuggestions.zsh"
 [[ -f "$BREW_PREFIX/share/fzf-tab/fzf-tab.zsh" ]] && \
@@ -101,4 +107,5 @@ export _ZO_DOCTOR=0
 eval "$(zoxide init zsh --cmd cd)"
 
 # --- Local overrides (machine-specific, not committed) ---
+# Put machine-specific PATH/secrets/aliases here (e.g. the Antigravity CLI export).
 [[ -f "$HOME/.zshrc.local" ]] && source "$HOME/.zshrc.local"

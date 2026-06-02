@@ -83,12 +83,12 @@ Custom keybindings let you wire any `gh`/`git` command to a key.
 - **One repo:** `gh dash` works fine for single-repo focus too. Filter
   `repo:<owner>/<repo>` to scope.
 - **Dim closed PRs:** the default already does, but you can tune in the theme.
-- **Pair with lazygit.** Use gh-dash to find the PR; `c` to checkout; `lg` to
-  rebase / push fixes.
+- **Pair with the git CLI.** Use gh-dash to find the PR, `gh pr checkout <n>`
+  (or the dashboard's `c`), then `gd` / `gl` and push fixes.
 - **Don't replace the GitHub UI for code review.** gh-dash is great for
   triage and CI monitoring; the diff viewer is fine but not as good as web for
   threaded review.
 
 ## See also
-- [lazygit.md](lazygit.md) — local git ops on a checked-out PR
+- [delta.md](delta.md) — diff rendering for `gd` / `git log -p`
 - `gh` itself: `gh pr create`, `gh run list`, `gh run watch <id>`

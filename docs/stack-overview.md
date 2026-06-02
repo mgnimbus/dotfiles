@@ -12,9 +12,8 @@ where to fix problems and why we picked each piece.
                 ├──────────────────────────┤
                 │  zsh        (shell)      │ ← interprets your commands
                 ├──────────────────────────┤
-                │  tmux       (multiplexer)│ ← persistence + splits (optional)
-                ├──────────────────────────┤
-                │  WezTerm / Ghostty / ... │ ← the GUI window
+                │  WezTerm    (emulator +  │ ← GUI window + panes/tabs/
+                │             multiplexer) │   workspaces + persistence
                 ├──────────────────────────┤
                 │  OS  (Linux / macOS)     │
                 └──────────────────────────┘
@@ -106,34 +105,28 @@ They're independent and communicate over a PTY.
 
 ---
 
-## 3. Multiplexer (tmux)
+## 3. Multiplexer (built into WezTerm)
 
-A program that lets one terminal window host **many** shells, with split
-panes, multiple windows, and — crucially — **persistent sessions** that
-survive the terminal closing.
+A multiplexer lets one terminal window host **many** shells, with split panes,
+multiple tabs/windows, and named **workspaces**. This setup used to run tmux
+for that; **WezTerm now does it natively**, so there's one fewer process and
+one fewer config to maintain.
 
-### What it actually does
+### What you get
 
-1. **Splits** one terminal into panes/windows (text-only tiling, inside one
-   OS window)
-2. **Detaches** running shells from the terminal — they keep running in the
-   background even after you close the window
-3. **Reattaches** them later, even from a different terminal emulator or via
-   an SSH session
+1. **Panes / tabs** — text-only tiling inside one OS window (`Ctrl-a |`,
+   `Ctrl-a -`, `Ctrl-a c`).
+2. **Workspaces** — like tmux *sessions*: named groups of tabs/panes you switch
+   between (`Ctrl-a s`).
+3. **Persistence** — the `resurrect.wezterm` plugin saves/restores workspace
+   layout across restarts (`Ctrl-a Shift-S` / `Ctrl-a Shift-R`, auto-save every
+   15 min) — the role tmux-resurrect/continuum used to play.
 
-### Why both WezTerm panes AND tmux?
+The leader key is **`Ctrl-a`** — the same prefix as the old tmux config, so the
+muscle memory carries over. For ops where `terraform apply` runs for 20 minutes
+or Windows Update reboots weekly, the saved workspace brings the layout back.
 
-WezTerm's panes are **GUI panes**. They die when WezTerm closes.
-
-tmux's panes live in a **server process**. Close WezTerm; reopen; `tmux a`
-brings everything back exactly as it was — `cd`s, running processes,
-scrollback content, layout.
-
-For ops where you SSH into jumphosts, where `terraform apply` runs for
-20 minutes, where Windows Update reboots once a week: tmux pays back. For
-purely local short sessions: skip it, use WezTerm panes alone.
-
-See [tmux.md](tmux.md) for the muscle-memory cheat sheet.
+See [wezterm.md](wezterm.md) for the full keybinding cheat sheet.
 
 ---
 
@@ -170,22 +163,20 @@ Starship works in all of them with the same config.
 
 You type `kubectl get pods` and press Enter:
 
-1. **WezTerm** captures the keystrokes; sends them through a pseudo-terminal
-   (PTY) into the program it's hosting — which is **tmux**.
-2. **tmux** routes the keystrokes to the active pane's running program: **zsh**.
-3. **zsh** parses the input. Recognizes `kubectl` as a command. Spawns
+1. **WezTerm** captures the keystrokes; routes them to the active pane and sends
+   them through a pseudo-terminal (PTY) into the program running there: **zsh**.
+2. **zsh** parses the input. Recognizes `kubectl` as a command. Spawns
    `kubectl` as a child process; pauses while it runs.
-4. **kubectl** does its API call to the cluster, prints output, exits.
-5. **zsh** receives the exit; needs to redraw the prompt → asks **starship**
+3. **kubectl** does its API call to the cluster, prints output, exits.
+4. **zsh** receives the exit; needs to redraw the prompt → asks **starship**
    for the prompt string.
-6. **starship** runs its modules (k8s, aws, git, terraform, …) — each reads
+5. **starship** runs its modules (k8s, aws, git, terraform, …) — each reads
    the relevant context (env vars, kubeconfig, git status) — and returns a
    colored, decorated prompt string.
-7. **zsh** prints that prompt; passes it through tmux; into WezTerm; which
-   draws it on screen via GPU.
+6. **zsh** prints that prompt; WezTerm draws it on screen via GPU.
 
 Each layer is replaceable. Swap WezTerm for Ghostty: every other layer still
-works. Swap zsh for bash: tmux/starship still work. Swap starship for
+works. Swap zsh for bash: starship still works. Swap starship for
 powerlevel10k: every other layer is unchanged.
 
 ---
@@ -195,16 +186,14 @@ powerlevel10k: every other layer is unchanged.
 | Layer | Job | Yours |
 |---|---|---|
 | Terminal emulator | The GUI window | **WezTerm** |
-| Multiplexer | Persistent multi-shell sessions | **tmux** |
+| Multiplexer | Persistent multi-shell sessions | **WezTerm** (built-in) |
 | Shell | Command interpreter | **zsh** |
 | Prompt | Context display | **starship** |
 
 If a colleague asks "what's your terminal", the precise answer is **"WezTerm
-hosting tmux running zsh themed with starship"**. Most people just say
-"WezTerm" because it's the visible part — but each layer below it is doing
-real work.
+(multiplexing itself) running zsh themed with starship"**. Most people just say
+"WezTerm" because it's the visible part — but each layer is doing real work.
 
 ## See also
-- [tmux.md](tmux.md) — muscle-memory tier list
-- [wezterm.md](wezterm.md) — terminal emulator deep-dive
+- [wezterm.md](wezterm.md) — terminal emulator + multiplexer deep-dive
 - [starship.md](starship.md) — prompt config tweaks

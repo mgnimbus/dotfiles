@@ -111,6 +111,52 @@ Aliases preserved (you use them):
 - `obsrv='export AWS_PROFILE=obsrv'`
 - All `t*` terraform aliases (`ti`, `tp`, `ta`, `taa`, `td`, `tdd`, `to`, `rt`)
 
+## Round 2 — DevOps optimization pass
+
+A later pass focused on performance, finishing the tool trim, and making WezTerm
+the multiplexer. The session-1 notes above are kept as historical record; this
+section is the current state.
+
+### Removed
+- **tmux** (`tmux/.tmux.conf`, `~/.tmux.conf`, `docs/tmux.md`) — WezTerm is now
+  the multiplexer.
+- **Tools:** `kubecolor`, `granted`/`assume`, `lazygit`, `neovim` (dropped from
+  `install.sh`; docs removed).
+- **Aliases/functions:** `lg` (lazygit), `vi='code'`, and the `fe` / `rgo`
+  fzf helpers.
+
+### Changed
+- **`EDITOR`:** `nvim` → `code --wait` (matches `VISUAL`).
+- **WezTerm = multiplexer.** Leader `Ctrl-a`; panes/tabs/workspaces +
+  `resurrect.wezterm` for persistence (replaces tmux-resurrect/continuum).
+  Background image (`wezterm/assets/`) with `Ctrl-Shift-B`/`Ctrl-Shift-O`
+  toggles. See [wezterm.md](wezterm.md).
+- **Completion caching:** `compinit -C` against the cached dump when present
+  (skips the per-start security scan).
+- **Brew startup:** `$BREW_PREFIX` is resolved once in the platform branch; the
+  redundant runtime `brew --prefix` subprocess was removed.
+
+### Added
+- **Aliases:** `gcam`, `gco`, `gcb`, `gsync`, `kdebug`, `hl`/`hi`/`hu` (helm),
+  `tfi`, `tfl`, `kpf-otel`, `kpf-graf`.
+- **VS Code tracked config:** `vscode/settings.json` + `vscode/extensions.txt`,
+  symlinked + installed by `install.sh`. See [vscode.md](vscode.md).
+
+### Startup benchmark (measured, 20 runs, `zsh -i -c exit`)
+
+| | mean | min | max |
+|---|---|---|---|
+| Before | 51 ms | 50 ms | 52 ms |
+| After  | 46 ms | 45 ms | 49 ms |
+
+~10% faster. brew (`shellenv` + the old `brew --prefix`) was the only remaining
+fat; one subprocess removed. Reproduce:
+```bash
+for i in $(seq 1 20); do s=$(date +%s.%N); zsh -i -c exit 2>/dev/null; e=$(date +%s.%N);
+  awk -v s=$s -v e=$e 'BEGIN{printf "%.4f\n",e-s}'; done \
+  | awk '{t+=$1;n++} END{printf "mean=%.3fs\n",t/n}'
+```
+
 ## Cross-machine sync
 
 Repo: `https://github.com/mgnimbus/dotfiles` (private).

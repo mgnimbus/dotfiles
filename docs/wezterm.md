@@ -1,21 +1,21 @@
 # WezTerm
 
-GPU-accelerated terminal emulator. Lua-configured, cross-platform (Windows +
-macOS + Linux), with built-in multiplexing. The standalone terminal where
-you run tmux + Claude Code + everything else.
+GPU-accelerated terminal emulator **and** multiplexer. Lua-configured,
+cross-platform (Windows + macOS + Linux). Since this setup dropped tmux,
+**WezTerm owns panes, tabs, workspaces, and session persistence.**
 
 ## Why this one
 - **Same `wezterm.lua` works on Windows + macOS** — write once.
 - **WSL-native on Windows** (auto-launches into WSL Ubuntu via `default_domain`).
 - **GPU acceleration via WebGPU** (Metal on macOS, D3D12 on Windows).
-- **Battle-tested SSH multiplexer** for jumphost work.
+- **Built-in multiplexer** — no separate tmux process to manage.
 
 Your config (`~/.wezterm.lua`):
-- JetBrainsMono Nerd Font, 13pt
-- Catppuccin Mocha
-- 50k scrollback, max 144fps
-- Both `Ctrl`-based (Linux/Windows) and `Cmd`-based (Mac) keybinds for the
-  shortcuts I added
+- JetBrainsMono Nerd Font, 16pt, ligatures on
+- Catppuccin Mocha + custom dark-blue background (`#011423`)
+- Background image with a dark overlay (legible log text), toggleable
+- 50k scrollback, `max_fps=144`, `animation_fps=1`, cursor blink off
+- **Leader = `Ctrl-a`** (same prefix as the old tmux setup)
 
 ## Install
 
@@ -25,124 +25,108 @@ Your config (`~/.wezterm.lua`):
 | Windows | `winget install wez.wezterm` (then JetBrainsMono Nerd Font) |
 | Linux | `brew install --cask wezterm` (or distro package) |
 
-For Windows, copy the lua config to the Windows `%USERPROFILE%`:
+For Windows, copy the lua config **and the background asset** to `%USERPROFILE%`:
 ```bash
 # from WSL
-cp ~/dotfiles/wezterm/.wezterm.lua /mnt/c/Users/<your-windows-user>/.wezterm.lua
+cp ~/dotfiles/wezterm/.wezterm.lua            /mnt/c/Users/<you>/.wezterm.lua
+mkdir -p                                       /mnt/c/Users/<you>/.wezterm-assets
+cp ~/dotfiles/wezterm/assets/*                 /mnt/c/Users/<you>/.wezterm-assets/
 ```
+On macOS/Linux `install.sh` symlinks `~/.wezterm-assets` for you. If the asset
+is missing the config still loads — the background image is simply skipped.
 
-## Daily keybindings — WSL/Linux + macOS
+---
 
-WezTerm has many built-in defaults. Below: the ones that come default + the
-explicit ones in your config. Both `Ctrl+Shift` (Linux/WSL) and `Cmd`
-(macOS) versions are listed.
+## Multiplexer keybindings (leader = `Ctrl-a`)
 
-### Tabs
+Press **`Ctrl-a`** (leader), release, then the key. Mirrors tmux muscle memory.
 
-| Action | WSL / Linux | macOS |
-|---|---|---|
-| New tab | `Ctrl+Shift+T` | `Cmd+T` |
-| Close tab | `Ctrl+Shift+W` | `Cmd+W` |
-| Next tab | `Ctrl+Tab` (or `Ctrl+Shift+]`) | `Cmd+Shift+]` |
-| Previous tab | `Ctrl+Shift+Tab` (or `Ctrl+Shift+[`) | `Cmd+Shift+[` |
-| Jump to tab N (1-9) | `Ctrl+Shift+<N>` | `Cmd+<N>` |
-
-### Native panes (you'll mostly let tmux do this)
-
-| Action | WSL / Linux | macOS |
-|---|---|---|
-| Vertical split | `Ctrl+Shift+Alt+"` | `Cmd+Shift+Alt+"` |
-| Horizontal split | `Ctrl+Shift+Alt+%` | `Cmd+Shift+Alt+%` |
-| Move between panes | `Ctrl+Shift+Arrow` | `Cmd+Shift+Arrow` |
-| Close pane | `Ctrl+Shift+W` | `Cmd+W` |
-
-### Copy / paste
-
-| Action | WSL / Linux | macOS |
-|---|---|---|
-| Copy explicit selection | `Ctrl+Shift+C` | `Cmd+C` |
-| Paste | `Ctrl+Shift+V` | `Cmd+V` |
-| Mouse drag | auto-copies on release | auto-copies on release |
-| Paste primary selection | `Shift+RightClick` | `Cmd+Shift+V` (varies) |
-
-### Search / discovery
-
-| Action | WSL / Linux | macOS |
-|---|---|---|
-| **Command Palette** (fuzzy menu of every action) | `Ctrl+Shift+P` | `Cmd+Shift+P` |
-| Search scrollback | `Ctrl+Shift+F` | `Cmd+F` |
-| Quick Select Mode (URLs etc.) | `Ctrl+Shift+Space` | `Cmd+Shift+Space` |
-
-The **Command Palette** is the single most useful shortcut. Forget any
-keybind? `Ctrl+Shift+P` (or `Cmd+Shift+P` on Mac), type a few letters of the
-action, hit Enter. Same UX as VSCode.
-
-### Font / window
-
-| Action | WSL / Linux | macOS |
-|---|---|---|
-| Increase font | `Ctrl+=` | `Cmd+=` |
-| Decrease font | `Ctrl+-` | `Cmd+-` |
-| Reset font | `Ctrl+0` | `Cmd+0` |
-| Toggle fullscreen | `Alt+Enter` | `Alt+Enter` (or `Cmd+Enter`) |
-| Clear scrollback | `Ctrl+Shift+K` | `Cmd+K` |
-
-### Copy mode (vi-style scrollback nav)
-
-Activate via Command Palette → "Activate Copy Mode" (or bind a custom key).
-Once inside:
+### Panes
 | Keys | Action |
 |---|---|
-| `h/j/k/l` | Move |
-| `gg / G` | Top / bottom |
-| `/<text>` | Search forward |
-| `v` | Begin selection |
-| `Enter` | Copy selection, exit copy mode |
-| `Esc` / `q` | Exit |
+| `Ctrl-a` then `\|` | Split side-by-side |
+| `Ctrl-a` then `-` | Split stacked |
+| `Ctrl-a` then `h/j/k/l` | Move between panes (vim dirs) |
+| `Ctrl-a` then `r` | Resize mode — `h/j/k/l` repeatedly, `Esc`/`Enter` to exit |
+| `Ctrl-a` then `z` | Zoom / unzoom pane |
+| `Ctrl-a` then `x` | Close pane (confirm) |
 
-(You'll mostly use **tmux's** copy mode instead — same vi keys, but
-persistent across reboots.)
+### Tabs
+| Keys | Action |
+|---|---|
+| `Ctrl-a` then `c` | New tab |
+| `Ctrl-a` then `n` / `p` | Next / previous tab |
+| `Ctrl-a` then `1`–`9` | Jump to tab N |
+
+### Workspaces, copy, passthrough
+| Keys | Action |
+|---|---|
+| `Ctrl-a` then `s` | Workspace switcher (tmux "sessions") |
+| `Ctrl-a` then `w` | Fuzzy launcher (tabs + workspaces) |
+| `Ctrl-a` then `[` | Copy mode (vi-style scrollback nav) |
+| `Ctrl-a` then `]` | Paste from clipboard |
+| `Ctrl-a` then `a` | Send a literal `Ctrl-a` (e.g. beginning-of-line) |
+
+> **Workspaces ≈ tmux sessions.** Create one by switching to a new name in the
+> launcher (`Ctrl-a w` → type a name). Each holds its own set of tabs/panes.
+
+### Session persistence (replaces tmux-resurrect/continuum)
+Provided by the `resurrect.wezterm` plugin (the one external dependency, loaded
+behind a `pcall` so a fetch failure can never break the terminal):
+
+| Keys | Action |
+|---|---|
+| `Ctrl-a` then `Shift-S` | Save workspace state |
+| `Ctrl-a` then `Shift-R` | Restore (fuzzy-pick a saved workspace) |
+
+State also auto-saves every 15 min. **To remove:** delete the resurrect block +
+its two keybindings at the bottom of `.wezterm.lua`.
+
+*Pure-native alternative (macOS / Linux):* run a WezTerm **mux server** and
+connect the GUI to it via `config.unix_domains` — panes then survive a GUI
+restart with zero plugins. Not used here because the GUI runs on the Windows
+side over WSL, where the plugin is simpler.
+
+---
+
+## Appearance toggles
+
+| Keys | Action |
+|---|---|
+| `Ctrl-Shift-B` | Toggle background image (image ⇄ solid `#011423`) |
+| `Ctrl-Shift-O` | Cycle window opacity (0.9 → 1.0 → 0.8) |
+
+The background is a layered config: the image (dimmed via `hsb.brightness`) with
+a `#011423` overlay at `opacity = 0.86` on top, so log output stays readable.
+
+## Font / window / misc
+
+| Action | WSL / Linux | macOS |
+|---|---|---|
+| Increase / decrease / reset font | `Ctrl+=` / `Ctrl+-` / `Ctrl+0` | `Cmd` equivalents |
+| Toggle fullscreen | `Alt+Enter` | `Alt+Enter` |
+| Clear scrollback | `Ctrl+Shift+K` | `Cmd+K` |
+| **Command Palette** (fuzzy menu of every action) | `Ctrl+Shift+P` | `Cmd+Shift+P` |
+| Search scrollback | `Ctrl+Shift+F` | `Cmd+F` |
+
+The **Command Palette** is the fastest way to find any action you didn't bind.
 
 ---
 
 ## WSL2 specifics
 
 `config.default_domain = 'WSL:Ubuntu'` makes WezTerm spawn shells inside WSL
-Ubuntu by default. `pwd` will land in your WSL `$HOME`, not Windows.
+Ubuntu by default. `pwd` lands in your WSL `$HOME`, not Windows. For a
+Windows-side PowerShell tab: Command Palette → "Spawn Window" → pick a domain.
 
-If you want a Windows-side PowerShell tab too: Command Palette →
-"Spawn Window" → pick a different domain, or add a launch_menu entry to
-`.wezterm.lua`.
-
----
-
-## Tips
-
-- **Command Palette > memorizing keybinds.** Just hit `Ctrl/Cmd+Shift+P` and
-  type. Discoverable, never forgets.
-- **GPU performance check:** Command Palette → "Show Debug Overlay" → look
-  for `fps`. Should be 60+ steady on your RX 6800 XT (WSL) and any modern
-  Mac.
-- **Cursor blink off** to reduce GPU churn (already set).
-- **Truecolor + Nerd Fonts** are required for Starship's icons and the
-  Catppuccin Mocha rendering.
-- **Disable the tab bar** when only one tab is open (already set — looks
-  cleaner, more vertical space).
-
----
-
-## When to consider Ghostty / Kitty / Alacritty
-
-| Emulator | Why you might switch |
-|---|---|
-| **Ghostty** | macOS-only setup; native macOS feel matters more than Windows parity |
-| **Kitty** | You prefer Python config, Linux-heavy workflow |
-| **Alacritty** | You want minimalism; tmux fully owns layout |
-
-WezTerm wins specifically because of cross-platform parity for your
-WSL2 + macOS dual-machine setup.
+## Performance notes (already tuned — change only with a measured reason)
+- `front_end = 'WebGpu'` + `webgpu_power_preference = 'HighPerformance'`.
+- `max_fps = 144`, `animation_fps = 1` (no easing = less GPU churn).
+- `cursor_blink_rate = 0`.
+- GPU check: Command Palette → "Show Debug Overlay" → look for steady `fps`.
+- The background image is composited on the GPU — negligible cost on WebGpu.
 
 ## See also
 - [stack-overview.md](stack-overview.md) — how WezTerm fits with the rest
-- [tmux.md](tmux.md) — what runs inside WezTerm
 - [starship.md](starship.md) — the prompt rendering inside it
+- [vscode.md](vscode.md) — the GUI editor side

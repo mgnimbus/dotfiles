@@ -22,20 +22,17 @@ ensure_brew() {
 install_brew_packages() {
   log "Adding taps..."
   brew tap grafana/grafana       2>/dev/null || true
-  brew tap common-fate/granted   2>/dev/null || true
   brew tap hashicorp/tap         2>/dev/null || true
 
   log "Installing formulae..."
   brew install \
-    starship gh tmux jq yq fzf \
+    starship gh jq yq fzf \
     bat eza fd ripgrep zoxide direnv delta \
     zsh-autosuggestions zsh-syntax-highlighting fzf-tab \
-    kubernetes-cli kubectx stern k9s kubecolor helm \
-    awscli granted \
+    kubernetes-cli kubectx stern k9s helm \
+    awscli \
     hashicorp/tap/terraform tflint terraform-docs \
-    lazygit \
-    grafana/grafana/logcli \
-    neovim
+    grafana/grafana/logcli
 }
 
 install_macos_extras() {
@@ -45,21 +42,39 @@ install_macos_extras() {
 
 link_dotfiles() {
   log "Linking dotfiles into \$HOME..."
-  mkdir -p "$HOME/.config/zsh" "$HOME/.config/starship" "$HOME/.claude" "$HOME/.tmux/plugins"
+  mkdir -p "$HOME/.config/zsh" "$HOME/.config/starship" "$HOME/.claude"
   ln -sfn "$DOTS/zsh/.zshrc"             "$HOME/.zshrc"
   ln -sfn "$DOTS/starship/starship.toml" "$HOME/.config/starship/starship.toml"
   ln -sfn "$DOTS/zsh/aliases.zsh"        "$HOME/.config/zsh/aliases.zsh"
   ln -sfn "$DOTS/zsh/functions.zsh"      "$HOME/.config/zsh/functions.zsh"
-  ln -sfn "$DOTS/tmux/.tmux.conf"        "$HOME/.tmux.conf"
   ln -sfn "$DOTS/wezterm/.wezterm.lua"   "$HOME/.wezterm.lua"
+  ln -sfn "$DOTS/wezterm/assets"         "$HOME/.wezterm-assets"   # background image(s)
   ln -sfn "$DOTS/claude/CLAUDE.md"       "$HOME/.claude/CLAUDE.md"
 }
 
-install_tpm() {
-  [[ -d "$HOME/.tmux/plugins/tpm" ]] && return
-  log "Cloning tmux plugin manager..."
-  git clone --depth 1 https://github.com/tmux-plugins/tpm "$HOME/.tmux/plugins/tpm"
+install_vscode() {
+  command -v code >/dev/null 2>&1 || { warn "VS Code 'code' CLI not found — skipping VS Code setup"; return; }
+  local user_dir
+  case "$OS" in
+    Darwin) user_dir="$HOME/Library/Application Support/Code/User" ;;
+    Linux)  user_dir="$HOME/.config/Code/User" ;;
+  esac
+  log "Linking VS Code settings..."
+  mkdir -p "$user_dir"
+  ln -sfn "$DOTS/vscode/settings.json" "$user_dir/settings.json"
+  if grep -qi microsoft /proc/version 2>/dev/null; then
+    warn "WSL2: this symlink only applies to a Linux-native VS Code. If you run VS Code"
+    warn "on Windows + Remote-WSL, also copy vscode/settings.json to %APPDATA%\\Code\\User\\"
+  fi
+  log "Installing VS Code extensions..."
+  while IFS= read -r ext; do
+    ext="${ext%%#*}"; ext="${ext// /}"          # strip inline comments + spaces
+    [[ -z "$ext" ]] && continue
+    code --install-extension "$ext" --force >/dev/null 2>&1 && log "  ✓ $ext" || warn "  ✗ $ext (skipped)"
+  done < "$DOTS/vscode/extensions.txt"
 }
+
+
 
 install_gh_dash() {
   command -v gh >/dev/null || return
@@ -89,16 +104,17 @@ main() {
       echo "unsupported OS: $OS"; exit 1 ;;
   esac
   link_dotfiles
-  install_tpm
+  install_vscode
   install_gh_dash
   cat <<EOF
 
 [1mDone.[0m Next steps:
   1. exec zsh
-  2. tmux, then press Ctrl-a Shift-i  (installs tmux plugins)
-  3. (macOS) set WezTerm font to JetBrainsMono Nerd Font on first launch
-  4. (Windows) install WezTerm from https://wezfurlong.org/wezterm/install/windows.html
-     and copy ~/dotfiles/wezterm/.wezterm.lua to %USERPROFILE%\.wezterm.lua
+  2. (macOS) set WezTerm font to JetBrainsMono Nerd Font on first launch
+  3. (Windows) install WezTerm from https://wezfurlong.org/wezterm/install/windows.html
+     - copy ~/dotfiles/wezterm/.wezterm.lua  -> %USERPROFILE%\.wezterm.lua
+     - copy ~/dotfiles/wezterm/assets\\       -> %USERPROFILE%\.wezterm-assets\\  (background image)
+  4. WezTerm is now the multiplexer: leader is Ctrl-a (see docs/wezterm.md).
 EOF
 }
 

@@ -39,12 +39,13 @@ Mocha colors are themed in.
 
 ### Edit a file you can't remember the path to
 ```bash
-fe          # function: fuzzy-pick → open in $EDITOR
+${EDITOR:-code --wait} "$(fd --type f --hidden --exclude .git | fzf --preview 'bat -n --color=always {}')"
 ```
 
-### Find a string and jump to the line
+### Find a string and jump to the file
 ```bash
-rgo "OTLPReceiver"      # fuzzy-pick a ripgrep hit → open at line
+rg --line-number --no-heading OTLPReceiver | fzf --delimiter=: \
+  --preview 'bat -n --color=always --highlight-line {2} {1}'
 ```
 
 ### Insert a path mid-command

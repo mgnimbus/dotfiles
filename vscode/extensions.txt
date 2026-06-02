@@ -1,0 +1,25 @@
+# VS Code extensions — minimal, high-value set for AWS / Terraform / K8s / observability.
+# One extension ID per line. Installed by install.sh via `code --install-extension`.
+# Lines starting with # are ignored. Keep this list lean — resist tool-collector creep.
+
+# Infrastructure as Code
+hashicorp.terraform                         # TF syntax, fmt, validate, plan integration
+
+# Kubernetes / config
+ms-kubernetes-tools.vscode-kubernetes-tools # cluster explorer, manifest schemas, Helm
+redhat.vscode-yaml                          # YAML lint + k8s/Helm schema validation
+tamasfe.even-better-toml                    # starship.toml, *.toml
+
+# AWS
+amazonwebservices.aws-toolkit-vscode        # profiles, CloudWatch logs, ECS/Lambda
+
+# Remote (WSL2)
+ms-vscode-remote.remote-wsl                 # edit WSL files natively from Windows VS Code
+
+# Containers
+ms-azuretools.vscode-docker                 # Dockerfile/compose authoring
+
+# Hygiene + theme (match the terminal)
+editorconfig.editorconfig                   # honor .editorconfig
+catppuccin.catppuccin-vsc                   # Catppuccin Mocha theme
+catppuccin.catppuccin-vsc-icons             # matching icon theme

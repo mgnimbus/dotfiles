@@ -26,9 +26,10 @@ alias gc='git clone'
 alias gch='git checkout'
 alias gd='git diff'
 alias gl='git log --oneline --graph --decorate -20'
-alias lg='lazygit'
-alias vi='code'
-
+alias gcam='git commit -a -m'
+alias gco='git checkout'
+alias gcb='git checkout -b'
+alias gsync='git pull --rebase origin main'
 # --- gh ---
 alias ghd='gh dash'
 alias ghpr='gh pr create --fill --web'
@@ -57,11 +58,13 @@ alias ktopn='kubectl top node'
 alias kex='kubectl exec -it'
 alias klf='stern --tail 100'
 alias pnr='kubectl get pods -A --field-selector=status.phase!=Running'
+alias kdebug='kubectl run -it --rm debug --image=nicolaka/netshoot -- sh'
 
-command -v kubecolor >/dev/null && {
-  alias kubectl='kubecolor'
-  compdef kubecolor=kubectl 2>/dev/null
-}
+# --- helm ---
+alias hl='helm list'
+alias hi='helm install'
+alias hu='helm upgrade'
+
 
 # Namespace shortcuts: switch once, run k* commands.
 alias mim='kubens mimir'
@@ -91,7 +94,10 @@ alias tff='terraform fmt -recursive'
 alias tfv='terraform validate'
 alias tfw='terraform workspace'
 alias rt='rm -rf .terraform/ .terraform.lock.hcl'
-
+alias tfi='terraform init -upgrade'
+alias tfl='terraform plan -lock=false'
 # --- observability (LGTM) ---
 alias logq='logcli query'
 alias logl='logcli labels'
+alias kpf-otel='kubectl port-forward svc/otel-collector 55679:55679'
+alias kpf-graf='kubectl port-forward svc/grafana 3000:80'

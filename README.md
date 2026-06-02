@@ -12,14 +12,13 @@ Designed to be lean and opinionated — no tool-collector syndrome.
 Per-tool how-to + workflow recipes are in [`docs/`](docs/README.md). Start there
 if a tool is unfamiliar:
 
-- **[stack-overview.md](docs/stack-overview.md)** — what zsh/WezTerm/Ghostty/tmux/starship are; the layered stack explained
+- **[stack-overview.md](docs/stack-overview.md)** — what zsh/WezTerm/starship are; the layered stack explained
 - **[changes.md](docs/changes.md)** — what changed in this migration; backup paths; old→new alias map
 - **[claude-code.md](docs/claude-code.md)** — Claude Code CLI workflows + memory + slash commands
-- **[tmux.md](docs/tmux.md)** • **[wezterm.md](docs/wezterm.md)** • **[starship.md](docs/starship.md)**
-- **[k9s.md](docs/k9s.md)** • **[stern.md](docs/stern.md)** • **[kubectx-kubens.md](docs/kubectx-kubens.md)** • **[kubecolor.md](docs/kubecolor.md)**
-- **[lazygit.md](docs/lazygit.md)** • **[gh-dash.md](docs/gh-dash.md)** • **[delta.md](docs/delta.md)**
-- **[shell-replacements.md](docs/shell-replacements.md)** • **[fzf.md](docs/fzf.md)** • **[direnv.md](docs/direnv.md)**
-- **[granted.md](docs/granted.md)** • **[terraform-tools.md](docs/terraform-tools.md)** • **[logcli.md](docs/logcli.md)** • **[neovim.md](docs/neovim.md)**
+- **[wezterm.md](docs/wezterm.md)** • **[starship.md](docs/starship.md)** • **[vscode.md](docs/vscode.md)**
+- **[k9s.md](docs/k9s.md)** • **[stern.md](docs/stern.md)** • **[kubectx-kubens.md](docs/kubectx-kubens.md)**
+- **[gh-dash.md](docs/gh-dash.md)** • **[delta.md](docs/delta.md)** • **[shell-replacements.md](docs/shell-replacements.md)**
+- **[fzf.md](docs/fzf.md)** • **[direnv.md](docs/direnv.md)** • **[terraform-tools.md](docs/terraform-tools.md)** • **[logcli.md](docs/logcli.md)**
 
 ---
 
@@ -29,10 +28,11 @@ if a tool is unfamiliar:
 | ----------------------------- | ----------------------------------------------------------------------------------------------- |
 | `zsh/.zshrc`                  | Shell entrypoint — `brew shellenv`, plugins, history, fzf theme, tool inits                     |
 | `zsh/aliases.zsh`             | `k*`/`tf*`/`g*`/`gh*` aliases + 7 namespace switches (`mim`, `lok`, `tmp`, `graf`, `otel`, `mm`, `ngx`) |
-| `zsh/functions.zsh`           | fzf-driven helpers (`kctx`, `kshell`, `klogs`, `asp`, `aslogin`, `eksupd`, `lq`, `fe`, `rgo`, `rm_tf_lock`) |
+| `zsh/functions.zsh`           | fzf-driven helpers (`kctx`, `kshell`, `klogs`, `asp`, `aslogin`, `eksupd`, `lq`, `rm_tf_lock`)  |
 | `starship/starship.toml`      | Catppuccin Mocha — directory, git, k8s context, AWS profile, terraform workspace                |
-| `tmux/.tmux.conf`             | `C-a` prefix, vim nav, resurrect/continuum, status bar showing AWS profile + k8s context        |
-| `wezterm/.wezterm.lua`        | GPU-accelerated WezTerm config — Windows (auto-launches WSL) + macOS native                     |
+| `wezterm/.wezterm.lua`        | GPU WezTerm + **multiplexer** (leader `Ctrl-a`), background image, Windows→WSL + macOS native   |
+| `wezterm/assets/`             | Background image(s); symlinked to `~/.wezterm-assets` by `install.sh`                           |
+| `vscode/`                     | Tracked VS Code `settings.json` + `extensions.txt` (minimal IaC/k8s/AWS set)                    |
 | `claude/CLAUDE.md`            | Personal Claude Code conventions (links to `~/.claude/CLAUDE.md`)                               |
 | `install.sh`                  | One-shot bootstrap (idempotent) for macOS or WSL2                                               |
 
@@ -40,19 +40,21 @@ if a tool is unfamiliar:
 
 ## Tooling stack
 
-**Shell:** zsh, starship, tmux, fzf, fzf-tab, ripgrep, fd, bat, eza, zoxide, delta, direnv, jq, yq
+**Shell:** zsh, starship, fzf, fzf-tab, ripgrep, fd, bat, eza, zoxide, delta, direnv, jq, yq
 
-**Kubernetes:** kubectl, kubectx, kubens, stern, k9s, kubecolor, helm
+**Terminal / multiplexer:** WezTerm (GPU-accelerated; built-in multiplexer — replaces tmux)
 
-**AWS:** aws v2, granted (`assume`)
+**Kubernetes:** kubectl, kubectx, kubens, stern, k9s, helm
+
+**AWS:** aws v2 (SSO-first)
 
 **Terraform:** terraform (hashicorp tap), tflint, terraform-docs
 
-**Git/GitHub:** git, gh, lazygit, gh-dash (gh extension)
+**Git/GitHub:** git, gh, gh-dash (gh extension)
 
 **Observability (LGTM):** logcli (Loki LogQL CLI)
 
-**Editor:** neovim for terminal-side edits, VSCode for code authoring
+**Editor:** VS Code (`code --wait`); tracked config in `vscode/`
 
 ---
 
@@ -66,10 +68,10 @@ cd ~/dotfiles
 
 That's it. The script:
 - Installs Homebrew if missing
-- Taps `grafana/grafana`, `common-fate/granted`, `hashicorp/tap`
+- Taps `grafana/grafana`, `hashicorp/tap`
 - Installs all formulae + WezTerm cask + JetBrainsMono Nerd Font cask
-- Symlinks every config into `$HOME`
-- Clones tpm (tmux plugin manager)
+- Symlinks every config into `$HOME` (incl. VS Code `settings.json` + `~/.wezterm-assets`)
+- Installs the VS Code extension set (if the `code` CLI is present)
 - Installs `gh-dash` if `gh` is already authed (else prints a hint)
 
 After it finishes:
@@ -78,9 +80,6 @@ gh auth login                       # if not already authed
 gh extension install dlvhdr/gh-dash # only if install.sh skipped it
 exec zsh
 ```
-
-Then open tmux once and press `Ctrl-a` followed by `Shift-i` — that's tpm
-fetching `tmux-resurrect`, `tmux-continuum`, `tmux-yank`, and `tmux-sensible`.
 
 ---
 
@@ -97,7 +96,7 @@ cd ~/dotfiles
 ```
 
 WezTerm itself runs **on the Windows side** (not inside WSL) and connects into
-WSL via `default_domain = 'WSL:Ubuntu'` (already set in the lua config). Two
+WSL via `default_domain = 'WSL:Ubuntu'` (already set in the lua config). A few
 things to do on Windows:
 
 1. Install WezTerm from <https://wezfurlong.org/wezterm/install/windows.html>
@@ -105,6 +104,8 @@ things to do on Windows:
    (<https://www.nerdfonts.com/font-downloads>)
 3. Copy `wezterm/.wezterm.lua` to `%USERPROFILE%\.wezterm.lua` (or symlink with
    `mklink /H` if you keep the dotfiles repo on the Windows side too).
+4. Copy `wezterm/assets\` to `%USERPROFILE%\.wezterm-assets\` so the background
+   image resolves (the config degrades gracefully if it's missing).
 
 ---
 
@@ -165,8 +166,9 @@ stern. No more namespace-bound aliases like `kgpotel`, `kdpm`, `kdpl`.
 tfpd                              # = terraform plan -no-color | delta
 ```
 
-**Git.** lazygit (`lg`) is the primary interface. CLI fallbacks: `gs`, `gd`,
-`gl`, `gch`. `gh dash` (alias `ghd`) is the GitHub Actions / PR dashboard.
+**Git.** CLI-first: `gs` (status), `gd` (diff), `gl` (graph log), `gco`/`gcb`
+(checkout / new branch), `gcam` (commit -a -m), `gsync` (pull --rebase). `gh dash`
+(alias `ghd`) is the GitHub Actions / PR dashboard; `ghpr` opens a PR.
 
 ---
 
@@ -180,13 +182,27 @@ tfpd                              # = terraform plan -no-color | delta
 - `HISTSIZE` 5000 → 100000.
 - `thefuck` removed (unused).
 - `aws-conf` typo (`configconfig`) → `config`.
-- Plugins moved from hard-coded Linuxbrew paths to `$(brew --prefix)` resolution
+- Plugins moved from hard-coded Linuxbrew paths to a resolved `$BREW_PREFIX`
   → portable across macOS arm64 (`/opt/homebrew`) and Linuxbrew
   (`/home/linuxbrew/.linuxbrew`).
-- Added `direnv`, `delta`, `lazygit`, `stern`, `k9s`, `kubecolor`, `kubectx`,
-  `kubens`, `logcli`, `granted`, `tflint`, `terraform-docs`, `nvim`.
-- Added Catppuccin-themed tmux config + WezTerm config so the same setup
-  reproduces on macOS via a single `install.sh` run.
+- Added `direnv`, `delta`, `stern`, `k9s`, `kubectx`, `kubens`, `logcli`,
+  `tflint`, `terraform-docs` so the same setup reproduces on macOS via a single
+  `install.sh` run.
+
+### Round 2 — DevOps optimization pass
+
+- **tmux removed; WezTerm is now the multiplexer.** Leader = `Ctrl-a` (same
+  muscle memory). Native panes/tabs/workspaces + `resurrect.wezterm` replace
+  `tmux-resurrect`/`continuum`. See [wezterm.md](docs/wezterm.md).
+- **Trimmed unused tools:** `kubecolor`, `granted`, `lazygit`, `neovim` dropped
+  (git CLI + `gh` are the git interface now; `EDITOR=code --wait`).
+- **WezTerm background image** (`wezterm/assets/`) with `Ctrl-Shift-B` /
+  `Ctrl-Shift-O` toggles, plus `animation_fps=1`.
+- **VS Code config is now tracked** (`vscode/settings.json` + `extensions.txt`,
+  symlinked by `install.sh`). See [vscode.md](docs/vscode.md).
+- **Startup:** removed the redundant runtime `brew --prefix` subprocess (~51 → ~44 ms).
+- **`fe`/`rgo` helpers and `lg`/`vi` aliases removed** (unused). See
+  [changes.md](docs/changes.md) for the full before/after.
 
 ---
 

@@ -23,7 +23,7 @@ Opens in the current context's default namespace.
 | `l` | Logs (`s` toggle stream, `f` fullscreen, `0` all-time tail) |
 | `s` | Shell into a pod |
 | `d` | Describe |
-| `e` | Edit (uses `$EDITOR` — yours: nvim) |
+| `e` | Edit (uses `$EDITOR` — yours: `code --wait`) |
 | `y` | Show YAML |
 | `Ctrl-d` | Delete (with confirm) |
 | `Ctrl-k` | Force kill |

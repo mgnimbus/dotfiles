@@ -78,19 +78,3 @@ lq() {
 }
 
 # --- General productivity ---
-fe() {
-  local f
-  f=$(fd --type f --hidden --exclude .git \
-       | fzf --preview 'bat -n --color=always {}' --preview-window=right:60%) || return
-  ${EDITOR:-nvim} "$f"
-}
-
-rgo() {
-  local hit
-  hit=$(rg --line-number --no-heading --color=always --smart-case "${@:-}" \
-        | fzf --ansi --delimiter=: \
-              --preview 'bat -n --color=always --highlight-line {2} {1}' \
-              --preview-window 'right:60%:+{2}+3') || return
-  IFS=: read -r file line _ <<<"$hit"
-  ${EDITOR:-nvim} "+${line}" "$file"
-}
