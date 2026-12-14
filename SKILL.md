@@ -30,6 +30,9 @@ Before writing anything:
 4. **Conventions must agree.** If the generator prompt and the conventions file
    disagree, say so. Fix the generator side first: every future topic inherits it,
    while a fix to one finished file helps only that file.
+5. **Running sessions don't see convention changes.** A conventions file is read
+   when a session starts, so after you edit one, tell the user to have any
+   running session reread it.
 
 ## Modes
 
@@ -131,7 +134,16 @@ A harder, stricter test of a finished phase. Passing it is what makes the phase 
 - **Sealed.** Write it in the authoring session at the same time as the lesson,
   not on demand in the study session. Put the answer key in a **separate file**
   so it can't be opened by accident. The learner doesn't open the challenge until
-  they sit it. When you report it, give the path and the rules, never its content.
+  they sit it. Other sessions don't open it until the gate starts, and don't open
+  the key until time is up; put that rule in the workspace's conventions.
+- **Faults live in scripts, not in the challenge text.** Put fault injection and
+  undo in `<N>-setup.sh` and `<N>-reset.sh`, which the learner runs without
+  reading. A child script can't change the learner's interactive shell, so
+  shell-state faults (aliases, completion, exports) go in an rcfile the learner
+  opens with `bash --rcfile <file> -i`.
+- **The learner may be watching the authoring session.** Warn them before the
+  tool calls that write the challenge. Verify the files with counts only, and
+  report paths, rules and start steps, never item content.
 - **No new material.** Use harder combinations of this phase's skills, plus about
   20% of items from earlier phases. Skip that share for the first phase and say so
   in the file.
@@ -164,7 +176,8 @@ The quiz and the challenge gate do the testing.
   2. the commands or minimal YAML from that section's speed pointers;
   3. the ⚠️ gotcha from its traps;
   4. a link to the lesson section for the full detail.
-- Take content only from the lesson. A card adds no new facts.
+- Take content only from the lesson body. A card adds no new facts and never
+  uses quiz or challenge answers, which would give the test away.
 - Keep `<details>`, so the learner can try to recall first or just read. Number
   the cards so they can be referred to.
 - Group cards by phase, with an index table of counts. Update the count whenever
