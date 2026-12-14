@@ -4,7 +4,7 @@ Back to: [Phase {{N}}](PHASE-{{N}}-{{TOPIC_SLUG}}.md) · [Progress](progress.md)
 
 Answer from memory, then open the answer. Pass mark: **{{PASS}}/{{TOTAL}}** (80%). Items marked 🧪 are checked on the lab, not just answered.<!-- exam-mode --> Items marked ⏱ are timed: target {{TARGET}} min each.<!-- /exam-mode -->
 
-Run the items top to bottom. Item 1 creates the sandbox, state-changing items come last, and the final line removes everything.
+Each answer names the concept section it tests (e.g. "→ [Deployment](PHASE-{{N}}-{{TOPIC_SLUG}}.md#deployment)"), so a miss points straight at what to reread. Run the items top to bottom. Item 1 creates the sandbox, state-changing items come last, and the final line removes everything.
 
 ## Section A: Diagnose
 

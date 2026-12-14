@@ -10,6 +10,12 @@ lessons with verified hands-on steps, quizzes that test diagnosis rather than
 trivia, flashcards on a review cadence, and a progress record that never loses
 history.
 
+**Two layers.** The *macro* layer is the course skeleton: phases, quizzes, a
+consolidated flashcards file, a sealed challenge gate and an append-safe tracker
+(§1, §3–§5). The *micro* layer is how each lesson is written: a run of dense
+**concept sections**, each with bullets, then one minimal declarative example,
+then a progressive CLI block (§2). No filler prose in either layer.
+
 ## 0. Read the workspace first
 
 Before writing anything:
@@ -85,31 +91,65 @@ Then create:
 
 ## 2. Lesson design standard
 
-Sections, in order. Size each to what *this* learner lacks: dense for an
-experienced learner, more first principles and example output for a beginner.
+### Outer skeleton (macro), in order
 
-1. **Header:** goal, exam domain and weight (if any), estimated hours, prereqs,
-   official docs pages to know.
+1. **Header:** a back-to line, goal, exam domain and weight (if any), estimated
+   hours, prereqs, official docs pages to know, and a **Lab-verified** line
+   (`yes, <date>` or `not yet (offline checks: …, <date>)`).
 2. **Objectives:** observable verbs (create, diagnose, predict, restore).
-3. **First principles:** what the thing is and why it exists, in a few short
-   paragraphs.
-4. **Mental model:** one table, flow or diagram the learner could redraw from
-   memory, such as a request path or a state machine. Troubleshooting relies on it.
-5. **Hands-on:** commands in language-tagged fences. **Every step ends with
-   `Verify:`** — a command and its expected output. "Confirm it works" isn't a
-   verification.
+3. **Mental model:** one table, flow or diagram the learner could redraw from
+   memory, such as a request path or a state machine. Required when the topic
+   is a system or a flow; optional when it is a set of objects.
+4. **Concept sections:** one per object, component or technique (spec below).
+   They replace separate "first principles" prose and a separate command dump.
+5. **Hands-on lab:** numbered steps that combine the concepts. **Every step
+   ends with `Verify:`**, a command and its expected output. "Confirm it works"
+   isn't a verification.
 6. **Break/fix drills:** a table of *Inject | Symptom*. Each fix goes in its own
    collapsed `<details>`, so the answer isn't on screen while the learner
    diagnoses. The method: symptom → evidence (read-only first) → one hypothesis →
    test → smallest fix → verify the way a user would.
 7. **Traps:** the real-world or exam mistakes that cost outages or marks. Mark the
    costly ones ⚠️.
-8. **Links and done criteria:** the flashcards section, the quiz, and measurable
-   done criteria (score, plus time targets in exam mode).
+8. **Flashcards link, quiz, done criteria:** measurable criteria (score, time
+   targets in exam mode, challenge gate passed).
 
-**Lesson checklist:** every step has a Verify line; break/fix fixes are collapsed;
-every command was run on the lab or is marked `# untested`; version-sensitive
-facts carry a checked date; links resolve.
+Size the bullets to what *this* learner lacks, but never pad: an experienced
+learner gets the same structure with fewer, sharper bullets.
+
+### Concept section (micro)
+
+Each `## <Object or concept>` section has these parts, in this order:
+
+1. **3–5 bullets:** what it is, how it behaves, and the one rule that bites.
+   Facts only: no intro sentence, no history, no "in this section".
+2. **One minimal declarative example** (manifest, config file, unit file):
+   - valid as written, block style, consistent 2-space indentation;
+   - only the fields that matter; a short `#` comment on any non-obvious field;
+   - left out when the concept has no declarative form.
+3. **A progressive CLI block**, in this order, skipping steps that don't exist
+   for the concept:
+   create imperatively → generate a template (`--dry-run`-style) → save to a
+   file → edit → apply → inspect → change/scale → delete.
+   - A short inline `# comment` on any line that isn't obvious.
+   - Every command passes its scope explicitly (namespace, host, profile), per
+     the workspace's rules.
+   - Placeholders are named in a comment, never left bare.
+4. *Optional:* a field table (field | where | notes) when three or more fields
+   are easy to confuse.
+
+Worked examples, including one outside Kubernetes:
+[templates/CONCEPT-SECTION-EXAMPLES.md](templates/CONCEPT-SECTION-EXAMPLES.md).
+
+**Lesson checklist:**
+- every concept section has bullets and a CLI block, plus an example where the
+  concept has a declarative form;
+- every lab step has a Verify line; break/fix fixes are collapsed;
+- every YAML/config block parses, and complete objects pass schema validation
+  where the domain has a schema (e.g. `kubeconform -strict`);
+- `bash -n` passes on every bash block;
+- commands were run on the lab, or are marked untested (§7);
+- version-sensitive facts carry a checked date; links resolve.
 
 ## 3. Quizzes
 
@@ -167,15 +207,16 @@ Cards are for **recall, not testing.** When the learner needs a topic again, its
 cards give a glimpse of what the lesson discussed, and they read them every day.
 The quiz and the challenge gate do the testing.
 
-- **One card per lesson section, in lesson order.** The first card is "<topic> at
-  a glance": the mental model in about 5 lines.
+- **One card per concept section, in lesson order.** The first card is "<topic>
+  at a glance": the mental model in about 5 lines.
 - **Front:** the section as a cue, e.g. "Config into a pod: the 3 ways, and which
   ones update live".
-- **Back, about 6–12 lines:**
-  1. the key idea in 1–2 lines;
-  2. the commands or minimal YAML from that section's speed pointers;
-  3. the ⚠️ gotcha from its traps;
-  4. a link to the lesson section for the full detail.
+- **Back, about 6–14 lines,** in the concept section's own shape:
+  1. 1–2 bullets: what it is and how it behaves;
+  2. the minimal example or its key fields;
+  3. 3–6 key commands from the section's CLI block;
+  4. the ⚠️ gotcha;
+  5. a link to the lesson section for the full detail.
 - Take content only from the lesson body. A card adds no new facts and never
   uses quiz or challenge answers, which would give the test away.
 - Keep `<details>`, so the learner can try to recall first or just read. Number
@@ -222,8 +263,8 @@ comment between table rows ends the table in GitHub markdown.
 **Hands-on exam mode** (performance-based exams):
 
 - Timed items with per-item targets.
-- Speed pointers: generators instead of hand-typing, minimal skeletons, the docs
-  pages to know cold.
+- CLI blocks lead with generators instead of hand-typing; minimal skeletons;
+  the docs pages to know cold.
 - A lab that mirrors the exam environment.
 - The troubleshooting method from the first phase, not saved for the end. Add a
   domain-specific ladder (the order in which to check layers).
@@ -248,8 +289,14 @@ comment between table rows ends the table in GitHub markdown.
 
 ## 7. Before saying it's done
 
-- Commands were run on the lab, or are marked `# untested`.
+- Commands were run on the lab, or are marked untested: per command with
+  `# untested`, or for a whole file with the header line
+  `Lab-verified: not yet (offline checks: …, <date>)`. Clear it once the
+  learner runs the lab.
 - Version-sensitive facts were checked against official docs, with the date.
+- Offline checks: every YAML/config block parses (`yq`); complete objects pass
+  schema validation; `bash -n` passes on every bash block; generator commands
+  run client-side where they can.
 - Markdown: internal links and anchors resolve; fences are balanced and
   language-tagged; flashcard index counts match.
 - For existing files, show the diff, not a rewritten file.

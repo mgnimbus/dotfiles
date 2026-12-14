@@ -6,30 +6,36 @@ Back to: [Progress](progress.md) · [Quiz](QUIZ-PHASE-{{N}}.md) · [Flashcards](
 
 **Docs to know:** {{OFFICIAL_PAGES}}
 
+**Lab-verified:** {{yes, DATE | not yet (offline checks: yq, schema, bash -n, DATE)}}
+
 ## Objectives
 - {{VERB}} {{OBSERVABLE_RESULT}}
-
-## First principles
-
-{{WHAT_IT_IS_AND_WHY_IT_EXISTS}}
 
 ## Mental model
 
 {{TABLE_FLOW_OR_DIAGRAM_THE_LEARNER_CAN_REDRAW}}
 
-<!-- exam-mode -->
-## Speed pointers
+## {{OBJECT_OR_CONCEPT}}
 
-```bash
-{{GENERATOR_COMMANDS}}          # e.g. create-from-flags, then edit
-```
-
-Minimal skeleton (normally generated, not typed):
+- {{WHAT_IT_IS}}
+- {{HOW_IT_BEHAVES}}
+- {{THE_RULE_THAT_BITES}}
 
 ```yaml
-{{SKELETON}}
+{{MINIMAL_VALID_EXAMPLE}}          # only the fields that matter; comment the non-obvious ones
 ```
-<!-- /exam-mode -->
+
+```bash
+{{CREATE_IMPERATIVELY}}
+{{GENERATE_TEMPLATE}} > {{FILE}}   # e.g. --dry-run=client -o yaml
+{{APPLY}} -f {{FILE}}
+{{INSPECT}}                        # get / describe / explain
+{{CHANGE_OR_SCALE}}
+{{DELETE}}
+```
+
+<!-- Repeat one "## {{OBJECT_OR_CONCEPT}}" section per object, component or technique.
+     See CONCEPT-SECTION-EXAMPLES.md. Remove this comment. -->
 
 ## Hands-on lab (~{{MIN}} min)
 
@@ -58,7 +64,7 @@ Inject the faults in random order, or use `lab/drills/`. Diagnose each one with 
 
 ## Flashcards
 
-[FLASHCARDS.md → Phase {{N}}](FLASHCARDS.md#phase-{{N}}-{{topic-slug}}) ({{COUNT}} cards). They recap this lesson section by section. Skim them daily.
+[FLASHCARDS.md → Phase {{N}}](FLASHCARDS.md#phase-{{N}}-{{topic-slug}}) ({{COUNT}} cards). One card per concept section, in lesson order. Skim them daily.
 
 ## Done criteria
 - [ ] Quiz ≥ {{PASS}}<!-- exam-mode -->, each ⏱ item under {{TARGET}} min<!-- /exam-mode -->

@@ -23,12 +23,17 @@ Lesson: [PHASE-1-{{TOPIC_SLUG}}.md](PHASE-1-{{TOPIC_SLUG}}.md)
 
 <details><summary><b>2. {{SECTION_AS_A_CUE}}</b></summary>
 
-{{KEY_IDEA_IN_1_TO_2_LINES}}
+- {{WHAT_IT_IS}}
+- {{HOW_IT_BEHAVES}}
+
+```yaml
+{{MINIMAL_EXAMPLE_OR_ITS_KEY_FIELDS}}
+```
 
 ```bash
-{{COMMANDS_FROM_THAT_SECTIONS_SPEED_POINTERS}}
+{{3_TO_6_KEY_COMMANDS_FROM_THE_SECTIONS_CLI_BLOCK}}
 ```
-⚠️ {{GOTCHA_FROM_ITS_TRAPS}}
+⚠️ {{GOTCHA}}
 
 → [{{SECTION}}](PHASE-1-{{TOPIC_SLUG}}.md#{{section-anchor}})
 </details>
