@@ -58,10 +58,11 @@ Inject the faults in random order, or use `lab/drills/`. Diagnose each one with 
 
 ## Flashcards
 
-[FLASHCARDS.md → Phase {{N}}](FLASHCARDS.md#phase-{{N}}-{{topic-slug}}) ({{COUNT}} cards). Review them before the lab and again before the quiz.
+[FLASHCARDS.md → Phase {{N}}](FLASHCARDS.md#phase-{{N}}-{{topic-slug}}) ({{COUNT}} cards). They recap this lesson section by section. Skim them daily.
 
 ## Done criteria
 - [ ] Quiz ≥ {{PASS}}<!-- exam-mode -->, each ⏱ item under {{TARGET}} min<!-- /exam-mode -->
 - [ ] Every lab step verified without notes
 - [ ] All break/fix cases diagnosed with the method
-- [ ] Score logged in [progress.md](progress.md)
+- [ ] Challenge gate passed ([CHALLENGE-PHASE-{{N}}.md](CHALLENGE-PHASE-{{N}}.md), sealed: open it only when you sit it)
+- [ ] Scores logged in [progress.md](progress.md)

@@ -35,10 +35,11 @@ Before writing anything:
 
 | Mode | Use when | Template | Done when |
 |---|---|---|---|
-| `init` | starting a new course | all four in `templates/` | §0 found no existing course; files created; links resolve |
+| `init` | starting a new course | all in `templates/` | §0 found no existing course; files created; links resolve |
 | `lesson` | drafting the next phase or topic | `templates/PHASE-X-TOPIC.md` | lesson checklist (§2) passes; commands tested or marked untested |
 | `quiz` | a phase's quiz | `templates/QUIZ-PHASE-X.md`, or the workspace's embedded quiz section | quiz checklist (§3) passes |
-| `flashcards` | adding or splitting cards | `templates/FLASHCARDS.md` | §4 card rules met; index count updated |
+| `challenge` | writing a topic's gate, or grading an attempt | `templates/CHALLENGE-PHASE-X.md` + `templates/CHALLENGE-PHASE-X-KEY.md` | §3b rules met; item counts of challenge and key match |
+| `flashcards` | writing or rewriting a topic's recap cards | `templates/FLASHCARDS.md` | §4 card rules met; index count updated |
 | `progress` | logging scores, status, weak spots, reviews | `templates/progress.md` | §5 integrity check passes |
 | `review` | auditing a course | none: write a new report file | findings cite `file:line`; recommendations P0/P1/P2, each tagged *generator* or *retrofit* |
 
@@ -56,7 +57,7 @@ Then create:
 
 - `progress.md` with a capacity check (hours available vs. hours planned);
 - `FLASHCARDS.md`;
-- the first lesson and its quiz;
+- the first lesson, its quiz and its sealed challenge (§3b);
 - a conventions block in `CLAUDE.md`, appended if the file exists, that records
   the layout and these rules.
 
@@ -69,6 +70,7 @@ Then create:
   FLASHCARDS.md                 every card, one section per phase
   PHASE-1-<TOPIC-SLUG>.md       lesson
   QUIZ-PHASE-1.md               quiz
+  CHALLENGE-PHASE-1.md          sealed gate (§3b), plus CHALLENGE-PHASE-1-KEY.md
   lab/                          optional: infra, plus drills/ in exam mode
 ```
 
@@ -118,20 +120,60 @@ facts carry a checked date; links resolve.
 - **Sandbox discipline:** the quiz runs top to bottom in a fresh sandbox
   (namespace, directory or VM) that the first item creates. State-changing items
   go last, each with its own cleanup line, and the final line removes the sandbox.
-- Give a pass mark (default 80%) and a **score → action** table: pass → next
-  phase; just below → redo missed items cold and timed; lower → redo the lab.
+- Give a pass mark (default 80%) and a **score → action** table: pass → take the
+  challenge gate (§3b); just below → redo missed items cold and timed; lower →
+  redo the lab.
 
-## 4. Flashcards
+## 3b. Challenge gate (before the next phase)
 
-- One fact or one command per card. Bold question on the front, a short back
-  (about 5 lines; a code block is fine). Split cards that hold several facts, so a
-  miss says exactly what to review.
-- Group cards by phase, with an index table of counts at the top. Update the count
-  whenever you add or remove a card, and check it against the `<details>` count.
-- ⚠️ on cards where a miss costs an outage or exam marks.
-- **Review cadence:** missed cards come back after 1 day, 3 days and 7 days. Log
-  reviews in progress.
-- Don't duplicate a card across phases. Link to the existing one instead.
+A harder, stricter test of a finished phase. Passing it is what makes the phase ☑.
+
+- **Sealed.** Write it in the authoring session at the same time as the lesson,
+  not on demand in the study session. Put the answer key in a **separate file**
+  so it can't be opened by accident. The learner doesn't open the challenge until
+  they sit it. When you report it, give the path and the rules, never its content.
+- **No new material.** Use harder combinations of this phase's skills, plus about
+  20% of items from earlier phases. Skip that share for the first phase and say so
+  in the file.
+- **Diagnosis-heavy.** Items are scenario or troubleshooting tasks. At least one
+  task stacks 2–3 faults that must all be found.
+- **Strict defaults** (the workspace may override them):
+  - pass at 90%;
+  - one total time limit (exam mode: the sum of per-item targets at exam pace;
+    stop when the time is up);
+  - only the resources allowed in the real exam;
+  - an answer counts only when the learner's verify command proves it.
+- Sandbox, per-item cleanup and a final cleanup as in §3.
+- **On a fail:** log the misses in the challenge log, work on the weak spots, then
+  have a writing session write a variant (`…-b`). Never retake the same questions.
+- **Conceptual mode:** written scenarios, timed, graded against a rubric in the
+  key file.
+
+## 4. Flashcards: topic recap, read daily
+
+Cards are for **recall, not testing.** When the learner needs a topic again, its
+cards give a glimpse of what the lesson discussed, and they read them every day.
+The quiz and the challenge gate do the testing.
+
+- **One card per lesson section, in lesson order.** The first card is "<topic> at
+  a glance": the mental model in about 5 lines.
+- **Front:** the section as a cue, e.g. "Config into a pod: the 3 ways, and which
+  ones update live".
+- **Back, about 6–12 lines:**
+  1. the key idea in 1–2 lines;
+  2. the commands or minimal YAML from that section's speed pointers;
+  3. the ⚠️ gotcha from its traps;
+  4. a link to the lesson section for the full detail.
+- Take content only from the lesson. A card adds no new facts.
+- Keep `<details>`, so the learner can try to recall first or just read. Number
+  the cards so they can be referred to.
+- Group cards by phase, with an index table of counts. Update the count whenever
+  you change cards, and check it against the `<details>` count.
+- ⚠️ on cards whose content costs an outage or exam marks.
+- **Cadence:** skim the current and previous phase's cards daily, and all cards
+  weekly.
+- Scenarios, timed tasks and trick questions go in the quiz or the challenge, not
+  in cards.
 
 ## 5. Progress integrity (strict)
 
@@ -139,11 +181,11 @@ The tracker is the learner's record. Losing a row loses their history.
 
 - **Never rewrite the tracker with a whole-file write.** Re-read it immediately
   before each change, then make targeted edits anchored on the exact row.
-- **Append-only:** quiz-log rows, weak spots, review-log rows and dates. Never
+- **Append-only:** quiz-log and challenge-log rows, weak spots, review-log rows and dates. Never
   delete or reorder rows, and never change a past score. Write a correction as a
   new row ("correction: …").
 - **Status only moves forward** (☐ → ◐ → ☑) unless the user says otherwise. ☑
-  needs the pass mark *and* the done criteria.
+  needs the quiz pass mark, the done criteria *and* a passed challenge gate (§3b).
 - **Ask; never guess.** Get the score, time and missed items from the user. Don't
   infer or estimate them. Converting a reported score to a percentage is fine:
   record both, e.g. `12/14 (86%)`.
@@ -210,3 +252,24 @@ comment between table rows ends the table in GitHub markdown.
 
 `/effort` saves the default for new sessions, so set it at the start of each
 session.
+
+## 9. Improving this skill
+
+The skill improves from what the learner notices while studying. Capture notes
+in one place and apply them in another.
+
+- **Notes go in `FEEDBACK.md`,** next to this file. Entries are append-only, one
+  line each: `- YYYY-MM-DD · <workspace>/<topic> · <observation> · open`
+- **Study session:** when the user says "skill note: …", or the workspace's
+  end-of-session trigger asks for notes, append the line. Never edit `SKILL.md`
+  or the templates from a study session.
+- **Writing session** (`/effort high`): when the user says "process skill
+  feedback", take each `open` note in turn:
+  - if it applies to any course, change `SKILL.md` or the templates;
+  - if it applies only to this course, change that workspace's conventions file
+    or generator prompt instead;
+  - otherwise reject it.
+
+  Then change its status to `done <short-hash>` or `rejected: <reason>`, show the
+  diff, and commit in this skill's git repo, one commit per batch.
+

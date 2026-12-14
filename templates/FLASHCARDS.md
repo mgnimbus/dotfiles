@@ -1,8 +1,8 @@
 # {{COURSE}} Flashcards
 
-Read the front and say the answer out loud, then open the card. Log any misses in [progress.md](progress.md#flashcard-review-log-append-only). Missed cards come back after **1 day, 3 days and 7 days**.
+Cards recap each phase: open a phase's cards to recall what its lesson covered. **Skim the current and previous phase every day, and all phases once a week.** Testing happens in the quizzes and challenge gates, not here.
 
-⚠️ = a miss here costs an outage or exam marks.
+⚠️ = getting this wrong costs an outage or exam marks.
 
 | Phase | Cards |
 |---|---|
@@ -14,19 +14,21 @@ Read the front and say the answer out loud, then open the card. Log any misses i
 
 Lesson: [PHASE-1-{{TOPIC_SLUG}}.md](PHASE-1-{{TOPIC_SLUG}}.md)
 
-<details><summary><b>{{ONE_FACT_QUESTION}}</b></summary>
+<details><summary><b>1. {{TOPIC}} at a glance</b></summary>
 
-{{SHORT_ANSWER}}
+{{MENTAL_MODEL_IN_ABOUT_5_LINES}}
+
+→ [Mental model](PHASE-1-{{TOPIC_SLUG}}.md#mental-model)
 </details>
 
-<details><summary><b>⚠️ {{COSTLY_MISTAKE_QUESTION}}</b></summary>
+<details><summary><b>2. {{SECTION_AS_A_CUE}}</b></summary>
 
-{{WHAT_GOES_WRONG}}. Instead: {{SAFE_WAY}}.
-</details>
-
-<details><summary><b>Command: {{TASK_IN_WORDS}}</b></summary>
+{{KEY_IDEA_IN_1_TO_2_LINES}}
 
 ```bash
-{{ONE_COMMAND}}
+{{COMMANDS_FROM_THAT_SECTIONS_SPEED_POINTERS}}
 ```
+⚠️ {{GOTCHA_FROM_ITS_TRAPS}}
+
+→ [{{SECTION}}](PHASE-1-{{TOPIC_SLUG}}.md#{{section-anchor}})
 </details>

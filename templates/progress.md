@@ -6,7 +6,7 @@ Goal: **{{GOAL}}** · Target date: **{{DATE}}** · Timezone: {{TZ}} (dates: `TZ=
 Exam facts (checked {{CHECKED_DATE}} against {{OFFICIAL_SOURCE}}): {{VERSION}} · {{DURATION}} · {{TASK_COUNT}} · pass mark {{PASS_MARK}} · allowed resources: {{ALLOWED}}
 <!-- /exam-mode -->
 
-Status: ☐ not started · ◐ in progress · ☑ done (quiz ≥ pass mark **and** done criteria met)
+Status: ☐ not started · ◐ in progress · ☑ done (quiz ≥ pass mark, done criteria met **and** challenge gate passed)
 
 ## Tracker
 
@@ -45,7 +45,7 @@ Planned {{TOTAL_H}}h against {{AVAILABLE}}h available. Milestones: {{MILESTONES}
 
 1. Redo break/fix drills against the clock, starting with the highest-weight domain.
 2. Redo missed quiz items cold and timed, without looking at the answer.
-3. Review flashcards that are due (see the review log).
+3. Skim the flashcards of earlier phases, then reread the lesson sections behind any card that felt unfamiliar.
 
 ## Quiz log (append only)
 
@@ -53,10 +53,16 @@ Planned {{TOTAL_H}}h against {{AVAILABLE}}h available. Milestones: {{MILESTONES}
 |---|---|---|---|---|
 | | | | | |
 
-## Flashcard review log (append only)
+## Challenge log (append only)
 
-Missed cards come back after 1, 3 and 7 days.
+| Date | Phase | Attempt | Score | Time | Missed items → action |
+|---|---|---|---|---|---|
+| | | | | | |
 
-| Date | Phase | Missed cards | Next review |
-|---|---|---|---|
-| | | | |
+## Flashcard skim log (append only)
+
+Skim the current and previous phase's cards daily, and all phases weekly.
+
+| Date | Phases skimmed | Cards to reread in the lesson |
+|---|---|---|
+| | | |
