@@ -32,12 +32,21 @@ class Col:
     TEXT       = "\033[38;2;205;214;244m"    # Default text
 
 
-def read_effort():
+def read_effort(model_id=None):
+    """Per-model effort (modelSettings[<id>].effortLevel) first, then top-level."""
     try:
         with open(os.path.expanduser("~/.claude/settings.json")) as fh:
-            return json.load(fh).get("effortLevel", "?")
+            s = json.load(fh)
     except Exception:
         return "?"
+    per_model = s.get("modelSettings") or {}
+    if model_id:
+        # exact id, then id without context suffix like "[1m]"
+        for key in (model_id, model_id.split("[")[0]):
+            lvl = (per_model.get(key) or {}).get("effortLevel")
+            if lvl:
+                return lvl
+    return s.get("effortLevel", "?")
 
 
 def git_branch(cwd):
@@ -91,6 +100,45 @@ def context_bar(pct, width=10):
     return "▓" * filled + "░" * (width - filled)
 
 
+def fmt_tok(n):
+    n = int(n)
+    if n >= 1_000_000:
+        return f"{n / 1_000_000:.1f}M".replace(".0M", "M")
+    if n >= 1000:
+        return f"{n / 1000:.0f}k"
+    return str(n)
+
+
+def pct_color(pct):
+    if pct < 60:
+        return Col.GREEN
+    if pct < 85:
+        return Col.YELLOW
+    return Col.RED
+
+
+def fmt_reset(resets_at):
+    """resets_at: epoch seconds (or ISO string) -> compact time-until, e.g. 2h13m / 3d4h."""
+    import time
+    from datetime import datetime
+    try:
+        if isinstance(resets_at, str):
+            ts = datetime.fromisoformat(resets_at.replace("Z", "+00:00")).timestamp()
+        elif isinstance(resets_at, (int, float)):
+            ts = resets_at / 1000 if resets_at > 1e12 else resets_at
+        else:
+            return None
+        secs = int(ts - time.time())
+        if secs <= 0:
+            return None
+        d, rem = divmod(secs, 86400)
+        h, rem = divmod(rem, 3600)
+        m = rem // 60
+        return f"{d}d{h}h" if d else (f"{h}h{m:02d}m" if h else f"{m}m")
+    except Exception:
+        return None
+
+
 def main():
     try:
         data = json.loads(sys.stdin.read() or "{}")
@@ -101,7 +149,7 @@ def main():
     model = (data.get("model") or {}).get("display_name", "?")
     cwd = (data.get("workspace") or {}).get("current_dir") or os.getcwd()
     repo = (data.get("workspace") or {}).get("repo")
-    effort = read_effort()
+    effort = read_effort((data.get("model") or {}).get("id"))
     ctx = data.get("context_window") or {}
     used_pct = ctx.get("used_percentage")
     if isinstance(used_pct, (int, float)):
@@ -131,7 +179,27 @@ def main():
             ctx_color = Col.YELLOW
         else:
             ctx_color = Col.RED
-        left_parts.append(f"{ctx_color}{bar} {used_pct}%{Col.RESET}")
+        size = ctx.get("context_window_size")
+        tok_str = ""
+        if isinstance(size, (int, float)) and size > 0:
+            cu = ctx.get("current_usage") or {}
+            used_tok = sum(
+                cu.get(k) or 0 for k in
+                ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")
+            ) or round(used_pct / 100 * size)
+            tok_str = f" {fmt_tok(used_tok)}/{fmt_tok(size)}"
+        left_parts.append(f"{ctx_color}{bar} {used_pct}%{tok_str}{Col.RESET}")
+
+    # Plan usage: 5h session window + 7d weekly window
+    rl = data.get("rate_limits") or {}
+    for key, label in (("five_hour", "5h"), ("seven_day", "7d")):
+        seg = rl.get(key) or {}
+        pct = seg.get("used_percentage")
+        if not isinstance(pct, (int, float)):
+            continue
+        reset = fmt_reset(seg.get("resets_at"))
+        reset_str = f" {Col.DIM}↻ {reset}{Col.RESET}" if reset else ""
+        left_parts.append(f"{pct_color(pct)}{label} {int(pct)}%{Col.RESET}{reset_str}")
 
     # RIGHT SIDE segments (sparse, right-aligned feel)
     right_parts = []
