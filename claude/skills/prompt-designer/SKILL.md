@@ -1,6 +1,6 @@
 ---
 name: "prompt-designer"
-description: Write, review and fix prompts for Claude Opus 5.5, Sonnet 5.5, Haiku 5.5 and Fable 5.2. Use when an agent stops early or asks permission, goes silent during tool calls, over-delegates to subagents, over-formats or rewrites whole files. Covers system prompts, agent and tool-loop instructions, CLAUDE.md, subagent briefs and advisor-tool setups. Use whenever the user asks for a prompt, wants an existing one improved or debugged, or describes a model behavior to change, e.g. answers from memory instead of searching, adds unrequested changes, ignores mid-turn messages, follows instructions in pasted text, or returns stop_reason refusal. Trigger even when the user doesn't say "prompt" but is writing instructions a model will follow. Uses Anthropic's per-model prompting guides and a set of coding-discipline rules, and runs in advisor mode when an advisor is available.
+description: Write, review and fix prompts for Claude Opus 5.5, Sonnet 5.5, Haiku 5.5 and Fable 5.2. Use when an agent stops early or asks permission, goes silent during tool calls, over-delegates to subagents, over-formats or rewrites whole files. Covers system prompts, agent and tool-loop instructions, CLAUDE.md, and subagent briefs. Use whenever the user asks for a prompt, wants an existing one improved or debugged, or describes a model behavior to change, e.g. answers from memory instead of searching, adds unrequested changes, ignores mid-turn messages, follows instructions in pasted text, or returns stop_reason refusal. Trigger even when the user doesn't say "prompt" but is writing instructions a model will follow. Uses Anthropic's per-model prompting guides and a set of coding-discipline rules.
 ---
 
 # Prompt designer
@@ -21,33 +21,18 @@ Read only what the task needs:
 | `references/general-best-practices.md` | always, briefly. Cross-model rules, prefill migration, Claude 5 context-engineering rules |
 | `references/api-differences.md` | the fix depends on effort, thinking, `tool_choice`, display or cache behavior |
 | `references/coding-guidelines.md` | the prompt is for a coding agent, a CLAUDE.md, or anything that edits files |
-| `references/advisor.md` | a long agentic deployment that could pair an executor with an advisor, or you are in advisor mode |
 
 Each model file is organized by symptom and ends with "Lines to remove" from the
 previous generation's prompts.
 
-## Advisor mode
+## Review before delivering
 
-Use it whenever it is available. If this session has an `advisor` tool (in Claude
-Code, `/advisor <model>`):
-
-1. Gather context first: the surface, the symptom, the existing prompt, and the
-   reference sections that match. Then call the advisor before drafting. Orienting
-   is not drafting.
-2. Draft. Save it somewhere durable if you are writing to a file.
-3. Call the advisor again before delivering. Give its advice real weight. If it
-   conflicts with what the user told you or what the reference says, don't switch
-   silently. Say which source you followed and why, or make one more advisor call
-   to settle it.
-
-In Claude Code, if the session has no advisor and the work is substantial (a new
-agent system prompt, a CLAUDE.md, a multi-block rewrite), tell the user once, in
-one line, that `/advisor <model>` would add a second review. Skip this for one-line
-fixes and on surfaces without that command.
-
-Separately, when the user is **building** a long-horizon agent on Sonnet or Haiku,
-offer the advisor tool as part of the design. `references/advisor.md` has the
-pairings, API setup and executor prompt blocks.
+For substantial work (a new agent system prompt, a CLAUDE.md, a multi-block
+rewrite), gather context first: the surface, the symptom, the existing prompt and
+the matching reference sections. Draft, save the draft if it goes to a file, then
+re-read it against the reference and the user's symptom before delivering. Fix
+anything that contradicts either, and say which source you followed where they
+disagree.
 
 ## How to work
 
@@ -192,9 +177,6 @@ Keep the surrounding prose short. The prompt is the deliverable.
   silent tool steps. The ownership sentence only where the user wants the model
   to restructure code, never alongside a minimal-changes rule. Subagent cost
   guidance in the subagent tool description, not the system prompt.
-- **Advisor (executor prompt):** timing block then advice block, prepended before
-  any other mention of the advisor. Length caps for the advisor go in the user
-  message.
 - **Any system prompt change on Haiku 5.5:** new conversations only.
 
 ## Things this skill does not do
