@@ -39,7 +39,7 @@ mid-conversation system message.
     likely to skip a search, stop early or skip a check.
   - `medium` is the default. Start here, including for agentic coding.
   - `high`: knowledge work, longer agent tasks, strict instruction following.
-  - `xhigh`/`max`: only with a measured gain. Also compare against Sonnet 5.5 on
+  - `xhigh`/`max`: only with a measured gain. Also compare against Sonnet 5.6 on
     cost and speed.
 - Thinking is on by default and counts toward `max_tokens`. A value sized for
   Haiku 4.5 can cut replies off.

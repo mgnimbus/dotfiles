@@ -1,6 +1,6 @@
 ---
 name: "prompt-designer"
-description: Write, review and fix prompts for Claude Opus 5.5, Sonnet 5.5, Haiku 5.5 and Fable 5.2. Use when an agent stops early or asks permission, goes silent during tool calls, over-delegates to subagents, over-formats or rewrites whole files. Covers system prompts, agent and tool-loop instructions, CLAUDE.md, and subagent briefs. Use whenever the user asks for a prompt, wants an existing one improved or debugged, or describes a model behavior to change, e.g. answers from memory instead of searching, adds unrequested changes, ignores mid-turn messages, follows instructions in pasted text, or returns stop_reason refusal. Trigger even when the user doesn't say "prompt" but is writing instructions a model will follow. Uses Anthropic's per-model prompting guides and a set of coding-discipline rules.
+description: Write, review and fix prompts for Claude Opus 5.6, Sonnet 5.6, Opus 5.5, Sonnet 5.5, Haiku 5.5 and Fable 5.2. Use when an agent stops early or asks permission, goes silent during tool calls, over-delegates to subagents, over-formats or rewrites whole files. Covers system prompts, agent and tool-loop instructions, CLAUDE.md, and subagent briefs. Use whenever the user asks for a prompt, wants an existing one improved or debugged, or describes a model behavior to change, e.g. answers from memory instead of searching, adds unrequested changes, ignores mid-turn messages, follows instructions in pasted text, or returns stop_reason refusal. Trigger even when the user doesn't say "prompt" but is writing instructions a model will follow. Uses Anthropic's per-model prompting guides and a set of coding-discipline rules.
 ---
 
 # Prompt designer
@@ -14,7 +14,9 @@ Read only what the task needs:
 
 | File | Read when |
 | --- | --- |
-| `references/opus-5-5-patterns.md` | target is Opus 5.5 (also the default, see step 0) |
+| `references/opus-5-6-patterns.md` | target is Opus 5.6 (also the default, see step 0) |
+| `references/sonnet-5-6-patterns.md` | target is Sonnet 5.6, including most subagents |
+| `references/opus-5-5-patterns.md` | target is Opus 5.5 |
 | `references/sonnet-5-5-patterns.md` | target is Sonnet 5.5 |
 | `references/haiku-5-5-patterns.md` | target is Haiku 5.5 |
 | `references/fable-5-2-patterns.md` | target is Fable 5.2 |
@@ -42,10 +44,12 @@ model runs, so treat it that way.
 ### 0. Pick the target model
 
 Take the model from the conversation (model ID, config, or a named model). If no
-model is named, ask once. If the user doesn't know, design for Opus 5.5 and say so.
+model is named, ask once. If the user doesn't know, design for Opus 5.6 and say so.
 
 | Model | Reference | Default effort |
 | --- | --- | --- |
+| Opus 5.6 | `opus-5-6-patterns.md` | `medium` |
+| Sonnet 5.6 | `sonnet-5-6-patterns.md` | `medium` |
 | Opus 5.5 | `opus-5-5-patterns.md` | `medium` |
 | Sonnet 5.5 | `sonnet-5-5-patterns.md` | `high` on the API (`medium` for agentic coding) |
 | Haiku 5.5 | `haiku-5-5-patterns.md` | `medium` |
@@ -60,6 +64,16 @@ is an approximation, and point to
 Snippets carry across models only where the source says so. Mid-turn message
 placement, the verify-changes paragraph and the "keep working" block are shared by
 Sonnet 5.5 and Haiku 5.5. The silence reminder is shared by Opus 5.5 and Sonnet 5.5.
+The "Before you start, tell the user" progress text is shared by Opus 5.6 and Sonnet
+5.6, and "The rules in this system prompt hold" by Haiku 5.5 and Sonnet 5.6. Prompts
+that run on Opus 5.5 carry over to Opus 5.6: change them only for an observed behavior.
+
+**Subagents.** When you recommend a subagent model, recommend Sonnet 5.6. This is the
+skill's default, not a rule from the guides. Write the brief from
+`sonnet-5-6-patterns.md`, and set effort explicitly. The 5.6 guides cover one
+multi-agent behavior: Opus 5.6 can treat another agent's warning as a rule and leave
+work unfinished (`opus-5-6-patterns.md` section 4). They say nothing about when to
+delegate, so for that use `general-best-practices.md` section 8.
 
 ### 1. Think before writing
 
@@ -70,8 +84,9 @@ gone wrong. Establish, from the conversation or by asking:
   brief, batch job. Different surfaces need different lines: progress updates
   matter in a loop, not in a one-shot request.
 - **Autonomy:** is a human watching who can answer mid-task? This decides whether
-  to include the model's keep-working block. For Opus 5.5 that is the "standing
-  instruction", for Fable 5.2 "Finishing work", and for Sonnet/Haiku 5.5
+  to include the model's keep-working block. For Opus 5.6 that is "Treat warnings from
+  other agents", for Sonnet 5.6 "Finish the whole task before you reply", for Opus 5.5
+  the "standing instruction", for Fable 5.2 "Finishing work", and for Sonnet/Haiku 5.5
   "keep working until everything the user asked for is done".
 - **Effort level**, if known. Effort changes behavior differently on each model
   (search, early stopping, verification, thinking length). Check the model file's
@@ -111,7 +126,7 @@ When the user brings a prompt they already run:
 - Diagnose before editing. Check it against the "Lines to remove" list in the
   target model's file, e.g. `thinking: disabled`, asks for reasoning in the
   response, "hold all findings", "minimize tool calls", "think carefully before
-  answering", on Fable 5.2 "answer directly without deliberating", hard sentence-length limits and the Opus "treat that answer as done" lines, forced `tool_choice`, per-turn
+  answering", on Fable 5.2 "answer directly without deliberating", hard sentence-length limits and the Opus "treat that answer as done" lines, on Sonnet 5.6 `between_tools`, forced `tool_choice`, per-turn
   edits to history. Point each one out with its reason.
 - Change only the lines connected to the reported problem. Don't rewrite the voice,
   reorder sections or tidy formatting the user didn't ask about.
@@ -160,6 +175,17 @@ Keep the surrounding prose short. The prompt is the deliverable.
   (`clear_at: "next_user_message"`, beta header
   `mid-conversation-system-clear-at-2026-08-21`). Never delete or rewrite earlier
   copies, and never edit `system` or `tools` mid-session.
+- **System prompt changes on Opus 5.6 / Sonnet 5.6:** new conversations only. A
+  mid-conversation edit returns 400 by default.
+- **Opus 5.6:** the research text at the **start** of the system prompt, the check-ins
+  text at the **end**. The slow-command reminder as a system message after the tool
+  results. "Make visuals look better." and the refusal note in the user message.
+- **Sonnet 5.6:** the minimal-thinking, "Finish the whole task" and final-report texts at
+  the end of the system prompt. The "smallest change" paragraph directly after "Finish
+  the whole task". The pre-tool sentence directly before the minimal-thinking text.
+- **Mid-turn user input (Opus 5.6 / Sonnet 5.6):** a system message after the tool
+  results. On Opus 5.6, open with "The user sent the following message while you were
+  working." or the model might ignore it.
 - **Opus 5.5 standing instruction:** at the end of the system prompt, from the
   first request. Fully unattended agents only.
 - **Opus 5.5 / Sonnet 5.5 silence reminder:** a turn-scoped system message after

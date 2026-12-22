@@ -166,7 +166,7 @@ description should state what a subagent adds to session cost, when delegation i
 and isn't worth it, and how to brief a subagent. At `high`, a longer cost-focused
 description roughly halved subagent count.
 
-Also check the default subagent model, and remove standing delegation lines in
+Also check the default subagent model (this skill recommends Sonnet 5.6), and remove standing delegation lines in
 system prompts, skills or agent files. It works well as planner and orchestrator.
 
 ## 7. Caution piles up

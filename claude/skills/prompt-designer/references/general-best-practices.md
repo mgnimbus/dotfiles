@@ -32,7 +32,8 @@ model. Test it on your own evals before applying it to another one.
 
 Each model has its own prompting page, and the docs say to read it first:
 `https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-<model>`
-(for example `prompting-claude-opus-5-5`, `prompting-claude-sonnet-5-5`,
+(for example `prompting-claude-opus-5-6`, `prompting-claude-sonnet-5-6`,
+`prompting-claude-opus-5-5`, `prompting-claude-sonnet-5-5`,
 `prompting-claude-haiku-5-5`, `prompting-claude-fable-5-2`,
 `prompting-claude-opus-5`, `prompting-claude-sonnet-5`). API changes are on
 `https://platform.claude.com/docs/en/models/<model>/whats-new-<model>`, and each
@@ -85,7 +86,8 @@ don't want. (On Claude 5 models, also see section 12: examples narrow exploratio
   means less markdown in the output.
 - The docs give a long `<avoid_excessive_markdown_and_bullet_points>` block. Use
   it only where over-formatting is an observed problem. On Fable 5.2, prefer the
-  "Communicating clearly" block (`fable-5-2-patterns.md` section 8) for reports.
+  "Communicating clearly" block (`fable-5-2-patterns.md` section 8) for reports. Sonnet
+  5.6 follows formatting rules very closely: if you want lists, remove rules against them.
 - Math defaults to LaTeX. To get plain text instead:
 
 ```text
@@ -155,6 +157,12 @@ operations, single-file edits, or tasks where you need to maintain context acros
 work directly rather than delegating.
 ```
 
+- Subagent model: recommend Sonnet 5.6 (this skill's default). The 5.6 guides don't cover
+  when to delegate.
+- Opus 5.6 alongside other agents can treat their warnings as rules and leave work
+  unfinished. The fix in `opus-5-6-patterns.md` section 4 also makes it slightly more
+  likely to disrupt another agent's work.
+
 ## 9. Thinking, effort, `max_tokens`
 
 - Effort is the main control for how much the model thinks. Effort names do not
@@ -162,11 +170,12 @@ work directly rather than delegating.
   model.
 - Effort does not cap tokens. `max_tokens` caps thinking and reply together. Hitting
   it gives `stop_reason: "max_tokens"`.
-- Thinking is always on for Fable 5.x and Opus 5.5, and on by default
+- Thinking is always on for Fable 5.x, Opus 5.5, Opus 5.6 and Sonnet 5.6, and on by default
   for Opus 5, Sonnet 5, Sonnet 5.5 and Haiku 5.5. A response can therefore start
   with a `thinking` block. Read content blocks by `type`, not by position.
 - To make the model think less, lower effort. Prompt lines asking it to think less
-  are unreliable on the 5.x models.
+  are unreliable on the 5.x models. Exception: Sonnet 5.6 has a tested text to add at
+  `low` effort (`sonnet-5-6-patterns.md` section 2).
 - To stop the model reopening decisions it already made:
 
 ```text

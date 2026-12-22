@@ -20,12 +20,13 @@ tools; the rules about tests and refactors do not apply and cost tokens.
 It overlaps with model-specific blocks. Don't stack two blocks that say the same thing:
 - Scope: Sonnet 5.5 sections 2–3,
   and Haiku 5.5 section 4 ("When the work the user asked for is done…") cover
-  scope discipline from the model's side. The guidelines below add the pre-coding
+  scope discipline from the model's side, as does Sonnet 5.6 section 4 ("Make the
+  smallest change…"). The guidelines below add the pre-coding
   checks (assumptions, simpler approach, confusion) and the verify-loop structure.
 - Verification: Sonnet 5.5 section 11 and Haiku 5.5 section 5 have a measured
   "run a real check" paragraph. On those models, prefer it to rule 4's wording.
 - Autonomy: rule 1 ("If uncertain, ask") pulls against the keep-working blocks
-  (Fable 5.2 "Finishing work", the Opus 5.5 "standing instruction",
+  (Fable 5.2 "Finishing work", Opus 5.6 section 4, Sonnet 5.6 section 3, the Opus 5.5 "standing instruction",
   Sonnet/Haiku 5.5 "keep working until everything… is done"). In an unattended
   deployment, keep the model's block and soften rule 1 to "state the assumption
   and proceed" for reversible work. In pair-programming deployments, keep rule 1
