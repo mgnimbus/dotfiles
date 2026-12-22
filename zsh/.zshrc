@@ -109,3 +109,6 @@ eval "$(zoxide init zsh --cmd cd)"
 # --- Local overrides (machine-specific, not committed) ---
 # Put machine-specific PATH/secrets/aliases here (e.g. the Antigravity CLI export).
 [[ -f "$HOME/.zshrc.local" ]] && source "$HOME/.zshrc.local"
+
+# Grafana MCP credentials (dev)
+[ -f ~/.config/observability/grafana-mcp.env ] && source ~/.config/observability/grafana-mcp.env

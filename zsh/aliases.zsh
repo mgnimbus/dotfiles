@@ -5,13 +5,15 @@
 # --- general ---
 alias c='clear'
 alias reload='exec zsh'
-alias edit-zsh='${VISUAL:-code --wait} ~/.zshrc'
-alias edit-aliases='${VISUAL:-code --wait} ~/.config/zsh/aliases.zsh'
-alias edit-fns='${VISUAL:-code --wait} ~/.config/zsh/functions.zsh'
-alias edit-star='${VISUAL:-code --wait} ~/.config/starship/starship.toml'
-alias edit-kube='${VISUAL:-code --wait} ~/.kube/config'
-alias aws-creds='${VISUAL:-code --wait} ~/.aws/credentials'
-alias aws-conf='${VISUAL:-code --wait} ~/.aws/config'
+
+# The '=' forces word-splitting, ensuring 'code' and '--wait' are parsed correctly
+alias edit-zsh='${=VISUAL:-code --wait} ~/.zshrc'
+alias edit-aliases='${=VISUAL:-code --wait} ~/.config/zsh/aliases.zsh'
+alias edit-fns='${=VISUAL:-code --wait} ~/.config/zsh/functions.zsh'
+alias edit-star='${=VISUAL:-code --wait} ~/.config/starship/starship.toml'
+alias edit-kube='${=VISUAL:-code --wait} ~/.kube/config'
+alias aws-creds='${=VISUAL:-code --wait} ~/.aws/credentials'
+alias aws-conf='${=VISUAL:-code --wait} ~/.aws/config'
 
 # --- ls / cat ---
 alias ls='eza --color=always --long --git --no-filesize --icons=always --no-time --no-user --no-permissions'
@@ -43,6 +45,7 @@ alias kx='kubectx'
 alias kn='kubens'
 alias k9='k9s'
 
+alias ks='kubectl get ns'
 alias kgp='kubectl get pods'
 alias kgs='kubectl get svc'
 alias kgd='kubectl get deploy'
