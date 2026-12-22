@@ -9,9 +9,9 @@
 - About 20% of items come from earlier phases ({{EARLIER_PHASES}}).{{FIRST_PHASE_NOTE}}
 - Run top to bottom. Setup first, state-changing items last, cleanup at the end.
 
-**Setup** (before the timer; run the scripts, don't read them):
+**Setup** (from the course folder, before the timer; run the scripts, don't read them):
 ```bash
-bash {{N}}-setup.sh                        # sandbox + injected faults
+bash challenge/{{N}}-setup.sh --i-am-on-a-disposable-lab   # sandbox + injected faults
 bash --rcfile ~/.c{{N}}rc -i               # only if the setup created shell-state faults
 ```
 
@@ -30,7 +30,7 @@ Verify: `{{VERIFY_COMMAND}}`
 **Cleanup:**
 ```bash
 exit                                       # leave the challenge shell, if you opened one
-bash {{N}}-reset.sh
+bash challenge/{{N}}-reset.sh
 ```
 
 **Score:** ___/{{TOTAL}} in ___ min → log it in progress.md (challenge log). If below {{PASS}}: work on the missed items, then ask for a variant (`-b`). Never retake these questions.

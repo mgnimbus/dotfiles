@@ -16,9 +16,10 @@ Flashcards: [FLASHCARDS.md](FLASHCARDS.md)
 |---|---|---|---|---|---|---|---|---|
 | 1 | [{{TOPIC}}](PHASE-1-{{TOPIC_SLUG}}.md) · [quiz](QUIZ-PHASE-1.md) | {{DOMAIN}} | {{H}} | ☐ | ☐ | | ☐ | |
 <!-- exam-mode -->
+| 🏁 | Exam playbook (`EXAM-PLAYBOOK.md`) + mixed timed set (before mock #1) | — | {{H}} | ☐ | — | — | — | |
 | 🧪 | **Mock exam #1** (after phase {{N}}) | all | {{H}} | ☐ | — | | — | |
 | 🧪 | **Mock exam #2** (after weak-spot review) | all | {{H}} | ☐ | — | | — | |
-| 🏁 | Exam playbook (draft before mock #1) + taper | — | {{H}} | ☐ | — | — | — | |
+| 🏁 | Taper | — | {{H}} | ☐ | — | — | — | |
 <!-- /exam-mode -->
 | | **Total** | | **{{TOTAL_H}}** | | | | | |
 

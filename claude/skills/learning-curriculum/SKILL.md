@@ -12,9 +12,10 @@ history.
 
 **Two layers.** The *macro* layer is the course skeleton: phases, quizzes, a
 consolidated flashcards file, a sealed challenge gate and an append-safe tracker
-(§1, §3–§5). The *micro* layer is how each lesson is written: a run of dense
-**concept sections**, each with bullets, then one minimal declarative example,
-then a progressive CLI block (§2). No filler prose in either layer.
+(§1, §3–§5). The *micro* layer is how each lesson is written: a run of detailed
+**concept sections**, each with the problem it solves, how it behaves, an example
+and result for every way to use it, and a progressive CLI block (§2). Explain
+fully in the micro layer, but don't pad either one.
 
 ## 0. Read the workspace first
 
@@ -39,18 +40,34 @@ Before writing anything:
 5. **Running sessions don't see convention changes.** A conventions file is read
    when a session starts, so after you edit one, tell the user to have any
    running session reread it.
+6. **Sealed files stay sealed in every mode.** Challenge, key, setup/reset and
+   fault files, and a drill's answer key (§3b, §6), show the learner the test. Open
+   them only while writing that challenge or those scripts, or once the gate has
+   started (the key only after time is up). Otherwise:
+   - leave them out of recursive searches and file-wide checks, e.g.
+     `grep -r --exclude-dir=challenge --exclude-dir=drills`;
+   - leave them out of `git show`, `git diff` and `git log -p`, e.g.
+     `-- . ':(exclude,glob)**/challenge/**' ':(exclude,glob)**/drills/**'`;
+   - in `review`, judge the gate from the workspace's rules, the file names and
+     the challenge log, and say that the content wasn't reviewed.
+
+   If the workspace keeps these files somewhere else, exclude those paths instead.
 
 ## Modes
 
 | Mode | Use when | Template | Done when |
 |---|---|---|---|
 | `init` | starting a new course | all in `templates/` | §0 found no existing course; files created; links resolve |
-| `lesson` | drafting the next phase or topic | `templates/PHASE-X-TOPIC.md` | lesson checklist (§2) passes; commands tested or marked untested |
+| `lesson` | drafting the next phase or topic | `templates/PHASE-X-TOPIC.md`, plus those of `quiz`, `flashcards` and `challenge` | lesson checklist (§2) passes; commands tested or marked untested; the topic's quiz, cards and sealed challenge exist and pass their own rows; the tracker links the topic |
 | `quiz` | a phase's quiz | `templates/QUIZ-PHASE-X.md`, or the workspace's embedded quiz section | quiz checklist (§3) passes |
-| `challenge` | writing a topic's gate, or grading an attempt | `templates/CHALLENGE-PHASE-X.md` + `templates/CHALLENGE-PHASE-X-KEY.md` | §3b rules met; item counts of challenge and key match |
+| `challenge` | writing a topic's gate, or grading an attempt | `templates/CHALLENGE-PHASE-X.md` + `templates/CHALLENGE-PHASE-X-KEY.md`, scripts from `templates/FAULT-SCRIPTS.md` | §3b rules met; item counts of challenge and key match; setup and reset tested or marked untested |
 | `flashcards` | writing or rewriting a topic's recap cards | `templates/FLASHCARDS.md` | §4 card rules met; index count updated |
 | `progress` | logging scores, status, weak spots, reviews | `templates/progress.md` | §5 integrity check passes |
-| `review` | auditing a course | none: write a new report file | findings cite `file:line`; recommendations P0/P1/P2, each tagged *generator* or *retrofit* |
+| `review` | auditing a course | none: write a new report file | sealed files left out (§0); findings cite `file:line`; recommendations P0/P1/P2, each tagged *generator* or *retrofit* |
+
+**`lesson`** covers the whole topic: the lesson, its quiz, cards and sealed
+challenge, unless the user asks for the lesson alone. Then say which parts are
+still missing, and don't link to files that don't exist.
 
 **`init`.** If §0 finds an existing course, stop and switch to `review` or
 `lesson`. Otherwise ask for:
@@ -67,8 +84,10 @@ Then create:
 - `progress.md` with a capacity check (hours available vs. hours planned);
 - `FLASHCARDS.md`;
 - the first lesson, its quiz and its sealed challenge (§3b);
+- in exam mode, `TROUBLESHOOTING.md` with the ladder (§6);
 - a conventions block in `CLAUDE.md`, appended if the file exists, that records
-  the layout and these rules.
+  the layout and these rules, including the sealed-files rule (§0) and any
+  benchmark files that set the depth of a lesson (§2).
 
 ## 1. Default layout (new workspaces only)
 
@@ -79,7 +98,11 @@ Then create:
   FLASHCARDS.md                 every card, one section per phase
   PHASE-1-<TOPIC-SLUG>.md       lesson
   QUIZ-PHASE-1.md               quiz
-  CHALLENGE-PHASE-1.md          sealed gate (§3b), plus CHALLENGE-PHASE-1-KEY.md
+  challenge/                    sealed (§0, §3b)
+    CHALLENGE-PHASE-1.md        the gate, plus CHALLENGE-PHASE-1-KEY.md
+    1-setup.sh, 1-reset.sh      fault scripts, plus 1-faults.sh
+  TROUBLESHOOTING.md            the ladder (§6), exam mode
+  EXAM-PLAYBOOK.md              pacing and triage (§6), exam mode
   lab/                          optional: infra, plus drills/ in exam mode
 ```
 
@@ -108,42 +131,56 @@ Then create:
 6. **Break/fix drills:** a table of *Inject | Symptom*. Each fix goes in its own
    collapsed `<details>`, so the answer isn't on screen while the learner
    diagnoses. The method: symptom → evidence (read-only first) → one hypothesis →
-   test → smallest fix → verify the way a user would.
+   test → smallest fix → verify the way a user would. In exam mode, link the
+   ladder in `TROUBLESHOOTING.md` (§6).
 7. **Traps:** the real-world or exam mistakes that cost outages or marks. Mark the
    costly ones ⚠️.
 8. **Flashcards link, quiz, done criteria:** measurable criteria (score, time
    targets in exam mode, challenge gate passed).
 
-Size the bullets to what *this* learner lacks, but never pad: an experienced
-learner gets the same structure with fewer, sharper bullets.
-
 ### Concept section (micro)
+
+**Depth.** Write each section so that a learner who has forgotten the topic can do
+every task in it without opening the docs. If the workspace names benchmark files,
+read them first and match their most detailed sections. Length follows the
+concept: there is no bullet or line cap. An experienced learner gets less
+background, not fewer examples or results.
 
 Each `## <Object or concept>` section has these parts, in this order:
 
-1. **3–5 bullets:** what it is, how it behaves, and the one rule that bites.
-   Facts only: no intro sentence, no history, no "in this section".
-2. **One minimal declarative example** (manifest, config file, unit file):
-   - valid as written, block style, consistent 2-space indentation;
-   - only the fields that matter; a short `#` comment on any non-obvious field;
-   - left out when the concept has no declarative form.
-3. **A progressive CLI block**, in this order, skipping steps that don't exist
+1. **Opening, 1–3 sentences:** what it is and the problem it solves.
+2. **Bullets:** behaviour, defaults, limits, and the rule that bites (⚠️).
+3. **One `###` subsection per variant or way to use it** that the learner must be
+   able to do. A concept with only one form needs one example and no subsections.
+   Each has:
+   - when to choose it;
+   - a complete example (manifest, config file, unit file), valid as written, block
+     style, 2-space indentation, with a short comment on any non-obvious field.
+     Where there is no declarative form, use a command;
+   - what it produces: the expected output or state;
+   - how it fails, or what it doesn't do.
+4. **A progressive CLI block**, in this order, skipping steps that don't exist
    for the concept:
    create imperatively → generate a template (`--dry-run`-style) → save to a
    file → edit → apply → inspect → change/scale → delete.
-   - A short inline `# comment` on any line that isn't obvious.
+   - A short inline `# comment` on any line that isn't obvious, and the expected
+     result wherever the output matters.
    - Every command passes its scope explicitly (namespace, host, profile), per
      the workspace's rules.
    - Placeholders are named in a comment, never left bare.
-4. *Optional:* a field table (field | where | notes) when three or more fields
-   are easy to confuse.
+5. **A field table** (field | where | notes) when three or more fields are easy
+   to confuse.
+
+Padding is still out: no history, no repeated points, no line-by-line retelling of
+a manifest.
 
 Worked examples, including one outside Kubernetes:
 [templates/CONCEPT-SECTION-EXAMPLES.md](templates/CONCEPT-SECTION-EXAMPLES.md).
 
 **Lesson checklist:**
-- every concept section has bullets and a CLI block, plus an example where the
-  concept has a declarative form;
+- every concept section has an opening, bullets and a CLI block;
+- every way to use it that a bullet names has a worked example, and every example
+  states its result;
 - every lab step has a Verify line; break/fix fixes are collapsed;
 - every YAML/config block parses, and complete objects pass schema validation
   where the domain has a schema (e.g. `kubeconform -strict`);
@@ -173,12 +210,13 @@ A harder, stricter test of a finished phase. Passing it is what makes the phase 
 
 - **Sealed.** Write it in the authoring session at the same time as the lesson,
   not on demand in the study session. Put the answer key in a **separate file**
-  so it can't be opened by accident. The learner doesn't open the challenge until
-  they sit it. Other sessions don't open it until the gate starts, and don't open
-  the key until time is up; put that rule in the workspace's conventions.
+  so it can't be opened by accident, and keep both in `challenge/`. The learner
+  doesn't open the challenge until they sit it. Other sessions follow the
+  sealed-files rule (§0); put it in the workspace's conventions.
 - **Faults live in scripts, not in the challenge text.** Put fault injection and
   undo in `<N>-setup.sh` and `<N>-reset.sh`, which the learner runs without
-  reading. A child script can't change the learner's interactive shell, so
+  reading. Build them from [templates/FAULT-SCRIPTS.md](templates/FAULT-SCRIPTS.md).
+  A child script can't change the learner's interactive shell, so
   shell-state faults (aliases, completion, exports) go in an rcfile the learner
   opens with `bash --rcfile <file> -i`.
 - **The learner may be watching the authoring session.** Warn them before the
@@ -207,8 +245,8 @@ Cards are for **recall, not testing.** When the learner needs a topic again, its
 cards give a glimpse of what the lesson discussed, and they read them every day.
 The quiz and the challenge gate do the testing.
 
-- **One card per concept section, in lesson order.** The first card is "<topic>
-  at a glance": the mental model in about 5 lines.
+- **One card per concept section, in lesson order:** one per `##`, not per `###`.
+  The first card is "<topic> at a glance": the mental model in about 5 lines.
 - **Front:** the section as a cue, e.g. "Config into a pod: the 3 ways, and which
   ones update live".
 - **Back, about 6–14 lines,** in the concept section's own shape:
@@ -248,8 +286,10 @@ The tracker is the learner's record. Losing a row loses their history.
   and changed status or score cells, and the table row count must not drop.
   - The one allowed removal is an all-empty placeholder row (e.g. `| | | | | |`)
     that the first real entry replaces.
-  - Without git, copy the tracker to `<tracker>.bak` before editing and diff
-    against it.
+  - `git diff` shows nothing for a file git doesn't track, so a lost row would look
+    clean. If `git ls-files --error-unmatch <tracker>` fails (no repo, or a file
+    never added), copy the tracker to `<tracker>.bak` before editing and run
+    `diff <tracker>.bak <tracker>` instead.
 - **One writer:** update progress only from the session the user studies in, or
   the one they name. Two sessions editing the tracker is how rows get lost.
 
@@ -267,9 +307,15 @@ comment between table rows ends the table in GitHub markdown.
   the docs pages to know cold.
 - A lab that mirrors the exam environment.
 - The troubleshooting method from the first phase, not saved for the end. Add a
-  domain-specific ladder (the order in which to check layers).
-- A drill harness in `lab/drills/` on the break/check/reset pattern:
-  - `inject` adds random faults from finished phases and records an answer key;
+  domain-specific ladder in `TROUBLESHOOTING.md`: a table with the columns *Rung |
+  Command | Fails when | Go to*. Start at the symptom and work outward one layer
+  at a time, with read-only commands first. If the course has none, create it with
+  the next lesson that has break/fix drills. Extend it as phases add layers, and
+  have break/fix sections and quiz answers name the rung.
+- A drill harness in `lab/drills/` on the break/check/reset pattern, built from
+  [templates/FAULT-SCRIPTS.md](templates/FAULT-SCRIPTS.md):
+  - `inject` adds random faults from finished phases (`--topics`, `--random`) and
+    records an answer key without printing it;
   - `check` grades the fixes;
   - `reset` undoes everything.
 
@@ -277,7 +323,14 @@ comment between table rows ends the table in GitHub markdown.
 - A domain-weight coverage table.
 - Mock-exam checkpoints with per-domain scores.
 - A readiness gate before booking or sitting the exam.
-- Triage and pacing rules drafted **before the first mock**, then a taper.
+- An exam playbook in `EXAM-PLAYBOOK.md`, drafted **before the first mock** and
+  corrected after each one, then a taper after the last mock. It covers:
+  - pacing: skip a task at 2× its target time, flag it and come back;
+  - order: highest weight first;
+  - safety: check the context, host or directory at the start of every task;
+  - a final pass that runs a verify command for every task;
+  - practice: mixed timed sets taken from earlier quizzes, scheduled in the tracker
+    before the first mock.
 - Exam facts (version, duration, allowed resources) checked against official pages
   and dated.
 
@@ -301,17 +354,24 @@ comment between table rows ends the table in GitHub markdown.
   language-tagged; flashcard index counts match.
 - For existing files, show the diff, not a rewritten file.
 
-## 8. Effort (Claude Code `/effort`, Opus 5.5)
+## 8. Model and effort (Claude Code, checked 2026-12-22)
 
-| Work | Effort |
-|---|---|
-| Authoring lessons or the generator prompt, `review` audits, mock-exam debriefs | `high` |
-| Cards or quizzes from an already-verified lesson; study-session help | `medium` |
-| Progress rows, link fixes, formatting | `low` |
-| `xhigh` / `max` | only after measuring a gain |
+| Work | Model | Effort |
+|---|---|---|
+| Lessons, challenges, the generator prompt, `review` audits, mock-exam debriefs | Opus 5.6 | `high` |
+| Study-session help | Opus 5.6 | `medium` |
+| Cards or quizzes from an already-verified lesson | Opus 5.6 or Sonnet 5.6 | `medium` |
+| Progress rows (the tracker can't be rebuilt) | either | `medium` |
+| Link fixes, formatting | Sonnet 5.6 | `low` |
+| `xhigh` / `max` | either | only after measuring a gain |
 
-`/effort` saves the default for new sessions, so set it at the start of each
-session.
+Both models default to `medium`. The levels per task are a judgment, not published
+guidance, and a level doesn't mean the same amount of thinking on another model.
+
+Claude Code saves the level **per model**. Typing `/effort <level>`, or pressing
+Enter in the `/effort` slider, makes it that model's default for new sessions.
+Pressing `s` in the slider applies it to this session only, so use that for a
+one-off change. `max` set with `/effort` is never saved.
 
 ## 9. Improving this skill
 
@@ -330,6 +390,7 @@ in one place and apply them in another.
     or generator prompt instead;
   - otherwise reject it.
 
-  Then change its status to `done <short-hash>` or `rejected: <reason>`, show the
-  diff, and commit in this skill's git repo, one commit per batch.
+  Then change its status to `done YYYY-MM-DD` or `rejected: <reason>`, show the
+  diff, and commit, one commit per batch. The skill may live in a larger repo
+  (dotfiles), so limit both `git add` and `git commit` to this folder.
 

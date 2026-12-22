@@ -17,25 +17,44 @@ Back to: [Progress](progress.md) · [Quiz](QUIZ-PHASE-{{N}}.md) · [Flashcards](
 
 ## {{OBJECT_OR_CONCEPT}}
 
-- {{WHAT_IT_IS}}
+{{WHAT_IT_IS_AND_THE_PROBLEM_IT_SOLVES}}
+
 - {{HOW_IT_BEHAVES}}
-- {{THE_RULE_THAT_BITES}}
+- {{DEFAULTS_AND_LIMITS}}
+- ⚠️ {{THE_RULE_THAT_BITES}}
+
+### {{WAY_TO_USE_IT}}
+
+Use it when {{WHEN_TO_CHOOSE_IT}}.
 
 ```yaml
-{{MINIMAL_VALID_EXAMPLE}}          # only the fields that matter; comment the non-obvious ones
+{{COMPLETE_VALID_EXAMPLE}}         # comment the non-obvious fields
 ```
+
+**Result:** `{{COMMAND}}` → `{{EXPECTED_OUTPUT_OR_STATE}}`
+
+**Fails when / doesn't do:** {{FAILURE_AND_WHAT_IT_LOOKS_LIKE}}
+
+### Commands
 
 ```bash
 {{CREATE_IMPERATIVELY}}
 {{GENERATE_TEMPLATE}} > {{FILE}}   # e.g. --dry-run=client -o yaml
 {{APPLY}} -f {{FILE}}
-{{INSPECT}}                        # get / describe / explain
+{{INSPECT}}                        # expected: {{OUTPUT}}
 {{CHANGE_OR_SCALE}}
 {{DELETE}}
 ```
 
-<!-- Repeat one "## {{OBJECT_OR_CONCEPT}}" section per object, component or technique.
-     See CONCEPT-SECTION-EXAMPLES.md. Remove this comment. -->
+| Field | Where | Notes |
+|---|---|---|
+| {{FIELD}} | {{WHERE}} | {{NOTES}} |
+
+<!-- Repeat one "## {{OBJECT_OR_CONCEPT}}" section per object, component or technique, and
+     inside it one "### {{WAY_TO_USE_IT}}" per variant the learner must be able to do. With
+     only one form, drop that heading and keep its content. Drop the table when fewer than
+     three fields are easy to confuse. No bullet or line cap: see SKILL.md §2 (Depth) and
+     CONCEPT-SECTION-EXAMPLES.md. Remove this comment. -->
 
 ## Hands-on lab (~{{MIN}} min)
 
@@ -47,7 +66,7 @@ Back to: [Progress](progress.md) · [Quiz](QUIZ-PHASE-{{N}}.md) · [Flashcards](
 
 ## Break/fix drills (~{{MIN}} min)
 
-Inject the faults in random order, or use `lab/drills/`. Diagnose each one with the method: symptom → evidence (read-only first) → one hypothesis → test → smallest fix → verify. {{LADDER_LINK}}
+Inject the faults in random order, or use `lab/drills/`. Diagnose each one with the method: symptom → evidence (read-only first) → one hypothesis → test → smallest fix → verify.<!-- exam-mode --> Work down the ladder in [TROUBLESHOOTING.md](TROUBLESHOOTING.md) and note the rung where you found it.<!-- /exam-mode -->
 
 | # | Inject | Symptom to recognise |
 |---|---|---|
@@ -70,5 +89,5 @@ Inject the faults in random order, or use `lab/drills/`. Diagnose each one with 
 - [ ] Quiz ≥ {{PASS}}<!-- exam-mode -->, each ⏱ item under {{TARGET}} min<!-- /exam-mode -->
 - [ ] Every lab step verified without notes
 - [ ] All break/fix cases diagnosed with the method
-- [ ] Challenge gate passed ([CHALLENGE-PHASE-{{N}}.md](CHALLENGE-PHASE-{{N}}.md), sealed: open it only when you sit it)
+- [ ] Challenge gate passed ([CHALLENGE-PHASE-{{N}}.md](challenge/CHALLENGE-PHASE-{{N}}.md), sealed: open it only when you sit it)
 - [ ] Scores logged in [progress.md](progress.md)

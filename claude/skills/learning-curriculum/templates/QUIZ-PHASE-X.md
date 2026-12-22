@@ -57,6 +57,6 @@ Cleanup: `{{UNDO_COMMAND}}`
 
 | Score | Action |
 |---|---|
-| ≥ {{PASS}} | Log it in progress.md, then sit the sealed challenge gate ([CHALLENGE-PHASE-{{N}}.md](CHALLENGE-PHASE-{{N}}.md)) before the next phase |
+| ≥ {{PASS}} | Log it in progress.md, then sit the sealed challenge gate ([CHALLENGE-PHASE-{{N}}.md](challenge/CHALLENGE-PHASE-{{N}}.md)) before the next phase |
 | {{PASS_MINUS_2}}–{{PASS_MINUS_1}} | Redo the missed items cold and timed, then retake them |
 | < {{PASS_MINUS_2}} | Redo the lab and break/fix, then retake the quiz |
