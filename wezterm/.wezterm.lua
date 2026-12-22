@@ -57,7 +57,7 @@ local bg_image = wezterm.config_dir .. '/.wezterm-assets/bg-blurred-darker.png'
 local bg_solid = { { source = { Color = '#011423' }, width = '100%', height = '100%' } }
 if #wezterm.glob(bg_image) > 0 then
   config.background = {
-    { source = { File = bg_image }, hsb = { brightness = 0.04, saturation = 0.9, hue = 1.0 } },
+    { source = { File = bg_image }, hsb = { brightness = 0.15, saturation = 0.9, hue = 1.0 } },
     { source = { Color = '#011423' }, width = '100%', height = '100%', opacity = 0.86 },
   }
 end
@@ -144,7 +144,9 @@ local ok_resurrect, resurrect = pcall(function()
   return wezterm.plugin.require 'https://github.com/MLFlexer/resurrect.wezterm'
 end)
 if ok_resurrect then
-  resurrect.state_manager.periodic_save() -- workspace snapshot every 15 min
+  if not wezterm.target_triple:find('windows') then
+    resurrect.state_manager.periodic_save() -- workspace snapshot every 15 min
+  end
   table.insert(config.keys, {
     key = 'S', mods = 'LEADER|SHIFT',
     action = wezterm.action_callback(function()
