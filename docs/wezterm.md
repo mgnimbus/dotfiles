@@ -79,7 +79,8 @@ behind a `pcall` so a fetch failure can never break the terminal):
 | `Ctrl-a` then `Shift-S` | Save workspace state |
 | `Ctrl-a` then `Shift-R` | Restore (fuzzy-pick a saved workspace) |
 
-State also auto-saves every 15 min. **To remove:** delete the resurrect block +
+State also auto-saves every 15 min on macOS and Linux. On Windows auto-save is off,
+so save with `Ctrl-a Shift-S`. **To remove:** delete the resurrect block +
 its two keybindings at the bottom of `.wezterm.lua`.
 
 *Pure-native alternative (macOS / Linux):* run a WezTerm **mux server** and
@@ -110,6 +111,35 @@ a `#011423` overlay at `opacity = 0.86` on top, so log output stays readable.
 | Search scrollback | `Ctrl+Shift+F` | `Cmd+F` |
 
 The **Command Palette** is the fastest way to find any action you didn't bind.
+
+## Mouse, clipboard and other built-in keys
+
+WezTerm defaults that this config leaves in place:
+
+| Action | How |
+|---|---|
+| Copy with the mouse | Drag to select; it copies on release |
+| Select a word / line | Double-click / triple-click |
+| Select a rectangular block | `Alt` + drag |
+| Open a URL in the output | Click it |
+| Copy / paste | `Ctrl+Shift+C` / `Ctrl+Shift+V` (`Cmd+C` / `Cmd+V` on macOS) |
+| Quick Select (grab a hash, path or URL by its label) | `Ctrl+Shift+Space` |
+| Debug overlay (config errors, Lua console) | `Ctrl+Shift+L` |
+
+In copy mode (`Ctrl-a [`), `v` selects cells, `V` selects lines, `y` copies and
+exits, and `Esc` exits without copying.
+
+---
+
+## Check a new install
+
+1. `pwd` prints your WSL or macOS home directory.
+2. `echo "󰅟 ☸ 󱁢"` shows icons. Boxes mean the Nerd Font isn't installed.
+3. `Ctrl-a |`, then `Ctrl-a -`, gives three panes. Move with `Ctrl-a h/j/k/l` and
+   zoom with `Ctrl-a z`.
+4. Try a real layout: `k9s` in one pane, `claude` in another, and `stern` in the third.
+5. Save it with `Ctrl-a Shift-S`, restart WezTerm, and restore it with
+   `Ctrl-a Shift-R`.
 
 ---
 
